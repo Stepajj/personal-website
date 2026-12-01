@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>Hopf Fibration — 3D Digit Glyphs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f1f3f5;
+      --muted: rgba(224,232,240,.62);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%; margin: 0; overflow: hidden;
+      background: #000; color: var(--ink);
+      font-family: Manrope, Inter, ui-sans-serif, system-ui, sans-serif;
+    }
+    #scene { display: block; position: absolute; z-index: 0; top: 0; right: 0; width: 58%; height: 100%; outline: none; }
+    .site-header { position:absolute; z-index:3; inset:0 0 auto; height:88px; padding:0 6.2%; display:flex; align-items:center; justify-content:space-between; pointer-events:none; }
+    .brand { display:flex; align-items:center; gap:12px; color:rgba(242,246,250,.84); text-decoration:none; font:500 10px/1 Geist, sans-serif; letter-spacing:.16em; pointer-events:auto; }
+    .brand-mark { width:27px; height:27px; border:1px solid rgba(235,242,250,.55); border-radius:50%; display:grid; place-items:center; font:400 10px/1 Geist,sans-serif; letter-spacing:-.08em; }
+    .nav { display:flex; gap:clamp(22px,3.8vw,56px); align-items:center; pointer-events:auto; }
+    .nav a { color:rgba(230,237,245,.67); text-decoration:none; font-size:11px; letter-spacing:.055em; transition:color .25s ease; }
+    .nav a:hover { color:#fff; }
+    .hero { position:absolute; z-index:2; left:8.2%; top:48%; transform:translateY(-50%); width:min(38%,530px); pointer-events:none; }
+    .eyebrow { margin:0 0 24px; color:var(--muted); font:500 10px/1.5 Geist,sans-serif; letter-spacing:.21em; text-transform:uppercase; }
+    h1 { margin:0; color:#f3f5f7; font:300 clamp(48px,6.6vw,94px)/.93 Geist,Manrope,sans-serif; letter-spacing:-.075em; }
+    h1 span { display:block; }
+    .hero-cta { display:inline-flex; min-height:43px; align-items:center; gap:27px; margin-top:39px; padding:0 17px; border:1px solid rgba(239,244,249,.42); border-radius:2px; color:rgba(245,248,251,.9); background:transparent; text-decoration:none; font-size:11px; letter-spacing:.04em; pointer-events:auto; transition:border-color .25s,color .25s,background .25s; }
+    .hero-cta:hover { border-color:#fff; color:#fff; background:rgba(255,255,255,.045); }
+    .hero-cta svg { width:13px; height:13px; }
+    .statement { position:absolute; z-index:2; right:6.2%; bottom:13.6%; text-align:right; pointer-events:none; }
+    .statement p { margin:0; }
+    .statement-title { margin-bottom:9px!important; color:rgba(246,248,250,.9); font:400 clamp(17px,1.8vw,23px)/1.2 Geist,sans-serif; letter-spacing:-.035em; }
+    .statement-note { color:rgba(220,229,238,.53); font-size:10px; line-height:1.75; letter-spacing:.09em; text-transform:uppercase; }
+    .partners { position:absolute; z-index:2; left:50%; bottom:4.7%; transform:translateX(-50%); display:flex; align-items:center; gap:clamp(22px,4vw,60px); color:rgba(238,243,248,.58); pointer-events:none; }
+    .partner { display:flex; align-items:center; gap:8px; white-space:nowrap; font:500 9px/1 Geist,sans-serif; letter-spacing:.12em; }
+    .partner svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.1; }
+    @media (max-width:760px) {
+      .site-header { height:70px; padding:0 6%; }
+      .brand-name { display:none; }
+      .nav { gap:18px; }
+      .nav a { font-size:10px; }
+      #scene { top:7%; width:100%; height:75%; }
+      .hero { top:36%; left:7%; width:76%; }
+      .eyebrow { margin-bottom:16px; }
+      h1 { font-size:clamp(49px,12vw,76px); }
+      .hero-cta { margin-top:24px; }
+      .statement { right:7%; bottom:14%; }
+      .partners { bottom:4%; gap:16px; }
+      .partner { gap:5px; font-size:7px; }
+      .partner svg { width:18px; height:18px; }
+    }
+    @media (max-width:390px) { .nav { gap:12px; } .partners { gap:10px; } .partner:nth-child(4) { display:none; } }
+  </style>
+</head>
+<body>
+  <canvas id="scene" role="button" tabindex="0" aria-pressed="false" aria-label="Click to toggle the pulsing color palette"></canvas>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Stepan Hrableuski — home"><span class="brand-mark">SH</span><span class="brand-name">STEPAN HRABLEUSKI</span></a>
+    <nav class="nav" aria-label="Main navigation"><a href="#scene">Work</a><a href="#top">About</a><a href="#contact">Contact</a></nav>
+  </header>
+  <main id="top" class="hero">
+    <p class="eyebrow">Digital experience · 3D &amp; code</p>
+    <h1><span>Stepan</span><span>Hrableuski</span></h1>
+    <a class="hero-cta" href="#contact">Learn more <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a>
+  </main>
+  <aside id="contact" class="statement" aria-label="More than code"><p class="statement-title">More than code.</p><p class="statement-note">for business</p><p class="statement-note">for creativity</p></aside>
+  <div class="partners" aria-label="Partners">
+    <span class="partner"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.5" ry="8.5" transform="rotate(40 12 12)"/></svg>ORBITAL</span>
+    <span class="partner"><svg viewBox="0 0 24 24"><path d="m12 2.5 8 4.7v9.6l-8 4.7-8-4.7V7.2zM4 7.2l8 4.7 8-4.7M12 12v9.3"/></svg>FORME</span>
+    <span class="partner"><svg viewBox="0 0 24 24"><path d="M3 16.5 12 3l9 13.5H3Z"/><path d="M7 16.5 12 9l5 7.5"/></svg>MONOLITH</span>
+    <span class="partner"><svg viewBox="0 0 24 24"><path d="M12 2.5v19M2.5 12h19M5.3 5.3l13.4 13.4m0-13.4L5.3 18.7"/><circle cx="12" cy="12" r="3.4"/></svg>ATELIER 08</span>
+  </div>
+
+  <script src="digit-models.js"></script>
+  <script>
+  (() => {
+    'use strict';
+    const canvas=document.getElementById('scene');
+    const displayGl=canvas.getContext('webgl',{alpha:false,antialias:true,depth:true,powerPreference:'high-performance'});
+    const sourceCanvas=document.createElement('canvas');
+    const sourceGl=sourceCanvas.getContext('webgl',{alpha:true,antialias:true,depth:true,stencil:false,premultipliedAlpha:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
+    // Outer loops stay silver-white; the inner three layers separate into deep
+    // space blue, steel blue, and ice blue so the core reads as distinct bands.
+    const palette=[[.16,.28,.46],[.36,.54,.75],[.66,.79,.93],[.88,.92,.98],[.96,.98,1],[1,1,1]];
+    const glyphRamp=' .,:;!+*ox%#@';
+    const rampToDigit=[0,1,7,4,1,7,2,0,3,5,6,9,8];
+    const bandCount=palette.length,etaRows=5,fibersPerRow=10,along=120,around=10;
+    const fiberCount=bandCount*etaRows*fibersPerRow,verticesPerFiber=along*around;
+    const vertexCount=fiberCount*verticesPerFiber,indicesPerFiber=along*around*6,indexCount=fiberCount*indicesPerFiber;
+    const strideFloats=10,strideBytes=strideFloats*4,mesh=new Float32Array(vertexCount*strideFloats);
+    const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+    const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    function norm3(x,y,z){const n=Math.hypot(x,y,z)||1;return[x/n,y/n,z/n];}
+    function cross3(ax,ay,az,bx,by,bz){return[ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx];}
+    let maxRadius=0,fiberNumber=0;
+    // This is the unchanged mathematical source mesh. It is rendered off-screen only,
+    // then sampled like the original ASCII renderer to decide each visible digit cell.
+    for(let band=0;band<bandCount;band++) for(let row=0;row<etaRows;row++){
+      const baseZ=.76-1.52*(band+(row+.5)/etaRows)/bandCount,eta=.5*Math.acos(baseZ),c=Math.cos(eta),s=Math.sin(eta);
+      for(let f=0;f<fibersPerRow;f++){
+        const delta=2*Math.PI*(f+(row%2)*.5+band*.13)/fibersPerRow,centers=new Float64Array(along*3);
+        for(let i=0;i<along;i++){const t=2*Math.PI*i/along,z1r=c*Math.cos(t+delta),z1i=c*Math.sin(t+delta),z2r=s*Math.cos(t),z2i=s*Math.sin(t),den=1-z2i,q=i*3;centers[q]=z1r/den;centers[q+1]=z1i/den;centers[q+2]=z2r/den;}
+        const q0=0,q1=Math.floor(along/3)*3,q2=Math.floor(2*along/3)*3,p0x=centers[q0],p0y=centers[q0+1],p0z=centers[q0+2];
+        const ux=centers[q1]-p0x,uy=centers[q1+1]-p0y,uz=centers[q1+2]-p0z,vx=centers[q2]-p0x,vy=centers[q2+1]-p0y,vz=centers[q2+2]-p0z;
+        const nRaw=cross3(ux,uy,uz,vx,vy,vz),n2=Math.max(1e-18,dot3(nRaw,nRaw)),vCrossN=cross3(vx,vy,vz,...nRaw),nCrossU=cross3(...nRaw,ux,uy,uz),u2=ux*ux+uy*uy+uz*uz,v2=vx*vx+vy*vy+vz*vz,inv=1/(2*n2);
+        const cx=p0x+(u2*vCrossN[0]+v2*nCrossU[0])*inv,cy=p0y+(u2*vCrossN[1]+v2*nCrossU[1])*inv,cz=p0z+(u2*vCrossN[2]+v2*nCrossU[2])*inv,plane=norm3(...nRaw);
+        let circleRadius=0;for(let i=0;i<along;i++){const q=i*3;circleRadius+=Math.hypot(centers[q]-cx,centers[q+1]-cy,centers[q+2]-cz);}circleRadius/=along;
+        const tubeRadius=clamp(.066+.011*Math.sqrt(circleRadius),.072,.122),baseVertex=fiberNumber*verticesPerFiber,color=palette[band];
+        for(let i=0;i<along;i++){
+          const q=i*3;let rx=centers[q]-cx,ry=centers[q+1]-cy,rz=centers[q+2]-cz,planePart=rx*plane[0]+ry*plane[1]+rz*plane[2];
+          rx-=plane[0]*planePart;ry-=plane[1]*planePart;rz-=plane[2]*planePart;const radial=norm3(rx,ry,rz);
+          for(let j=0;j<around;j++){
+            const a=2*Math.PI*j/around,ca=Math.cos(a),sa=Math.sin(a),nx=radial[0]*ca+plane[0]*sa,ny=radial[1]*ca+plane[1]*sa,nz=radial[2]*ca+plane[2]*sa,vi=baseVertex+i*around+j,o=vi*strideFloats;
+            mesh[o]=centers[q]+tubeRadius*nx;mesh[o+1]=centers[q+1]+tubeRadius*ny;mesh[o+2]=centers[q+2]+tubeRadius*nz;
+            mesh[o+3]=nx;mesh[o+4]=ny;mesh[o+5]=nz;mesh[o+6]=color[0];mesh[o+7]=color[1];mesh[o+8]=color[2];mesh[o+9]=band/(bandCount-1);maxRadius=Math.max(maxRadius,Math.hypot(mesh[o],mesh[o+1],mesh[o+2]));
+          }
+        }fiberNumber++;
+      }
+    }
+    const localIndices=new Uint16Array(indicesPerFiber);let ip=0;
+    for(let i=0;i<along;i++){const ni=(i+1)%along;for(let j=0;j<around;j++){const nj=(j+1)%around,a=i*around+j,b=ni*around+j,c=ni*around+nj,d=i*around+nj;localIndices[ip++]=a;localIndices[ip++]=b;localIndices[ip++]=c;localIndices[ip++]=a;localIndices[ip++]=c;localIndices[ip++]=d;}}
+    const camera=maxRadius*3.35,light=norm3(-.48,.72,.96),sampleX=3,sampleY=5;
+    const poseX=.14,poseY=.32,poseCa=Math.cos(poseX),poseSa=Math.sin(poseX),poseCb=Math.cos(poseY),poseSb=Math.sin(poseY);
+    let angleX=-.46,angleY=.62,angleZ=.12,W=0,H=0,dpr=1,cols=0,rows=0,fontSize=9,cellW=5.6,cellH=9.4,sourceW=0,sourceH=0,pixels=new Uint8Array(4);
+    let lastTime=0,lastRender=0;const renderInterval=1000/30;
+    let pointerX=0,pointerY=0,targetPointerX=0,targetPointerY=0,pointerStrength=0,pointerActive=false;
+    let matteMode=0,targetMatteMode=0,animationTime=0,introStart=0,revealProgress=0;
+    const mattePalette=[[.11,.20,.38],[.17,.37,.45],[.50,.36,.21],[.31,.43,.34],[.48,.33,.23],[.60,.64,.62]];
+    let sourceProgram,sourceLocations,sourceMeshBuffer,sourceIndexBuffer,sourceUint=false;
+    let displayProgram,displayLocations,instancing,digitMeshes=[],modelData=[];
+    function shader(gl,type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const e=gl.getShaderInfoLog(s);gl.deleteShader(s);throw Error(e||'Shader compilation failed');}return s;}
+    function link(gl,vs,fs){const p=gl.createProgram(),v=shader(gl,gl.VERTEX_SHADER,vs),f=shader(gl,gl.FRAGMENT_SHADER,fs);gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);gl.deleteShader(v);gl.deleteShader(f);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)||'Program link failed');return p;}
+    function initSource(){
+      if(!sourceGl)return false;const gl=sourceGl;
+      const vs=`attribute vec3 aPosition;attribute vec3 aNormal;attribute vec3 aColor;attribute float aLayer;uniform mat3 uRotation;uniform float uCamera;uniform float uFocal;uniform vec2 uResolution;uniform float uNear;uniform float uFar;varying vec3 vPosition;varying vec3 vNormal;varying vec3 vColor;varying float vLayer;void main(){vec3 p=uRotation*aPosition;float d=uCamera-p.z;float zClip=((uFar+uNear)/(uFar-uNear))*d-(2.0*uFar*uNear)/(uFar-uNear);gl_Position=vec4(p.x*(2.0*uFocal/uResolution.x),p.y*(2.0*uFocal/uResolution.y),zClip,d);vPosition=p;vNormal=normalize(uRotation*aNormal);vColor=aColor;vLayer=aLayer;}`;
+      const fs=`precision highp float;uniform float uCamera;uniform vec3 uLight;varying vec3 vPosition;varying vec3 vNormal;varying vec3 vColor;varying float vLayer;void main(){vec3 N=normalize(vNormal);vec3 V=normalize(vec3(-vPosition.x,-vPosition.y,uCamera-vPosition.z));vec3 L=normalize(uLight);vec3 H=normalize(L+V);float diffuse=max(dot(N,L),0.0);float ndv=clamp(dot(N,V),0.0,1.0);float spec=pow(max(dot(N,H),0.0),38.0);float broad=pow(max(dot(N,H),0.0),8.0);float rim=pow(1.0-ndv,2.45);float backFill=max(dot(N,normalize(vec3(.55,-.42,-.72))),0.0);vec3 color=vColor*(.20+.72*diffuse+.12*backFill)+vec3(1.0)*(.82*spec+.10*broad)+vColor*(.30*rim);gl_FragColor=vec4(pow(clamp(color,0.0,1.0),vec3(.88)),(vLayer*5.0+1.0)/6.0);}`;
+      try{sourceProgram=link(gl,vs,fs);gl.useProgram(sourceProgram);sourceLocations={position:gl.getAttribLocation(sourceProgram,'aPosition'),normal:gl.getAttribLocation(sourceProgram,'aNormal'),color:gl.getAttribLocation(sourceProgram,'aColor'),layer:gl.getAttribLocation(sourceProgram,'aLayer'),rotation:gl.getUniformLocation(sourceProgram,'uRotation'),camera:gl.getUniformLocation(sourceProgram,'uCamera'),focal:gl.getUniformLocation(sourceProgram,'uFocal'),resolution:gl.getUniformLocation(sourceProgram,'uResolution'),near:gl.getUniformLocation(sourceProgram,'uNear'),far:gl.getUniformLocation(sourceProgram,'uFar'),light:gl.getUniformLocation(sourceProgram,'uLight')};
+        sourceMeshBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sourceMeshBuffer);gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);for(const [loc,sz,off] of [[sourceLocations.position,3,0],[sourceLocations.normal,3,12],[sourceLocations.color,3,24],[sourceLocations.layer,1,36]]){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,sz,gl.FLOAT,false,strideBytes,off);}
+        sourceIndexBuffer=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,sourceIndexBuffer);sourceUint=!!gl.getExtension('OES_element_index_uint');
+        if(sourceUint){const all=new Uint32Array(indexCount);let k=0;for(let f=0;f<fiberCount;f++){const base=f*verticesPerFiber;for(let j=0;j<localIndices.length;j++)all[k++]=base+localIndices[j];}gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,all,gl.STATIC_DRAW);}else gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,localIndices,gl.STATIC_DRAW);
+        gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.pixelStorei(gl.PACK_ALIGNMENT,1);gl.uniform1f(sourceLocations.camera,camera);gl.uniform3f(sourceLocations.light,...light);return true;
+      }catch(e){console.error('Source WebGL initialization failed:',e);return false;}
+    }
+    function initDisplay(){
+      if(!displayGl)return false;const gl=displayGl;instancing=gl.getExtension('ANGLE_instanced_arrays');if(!instancing){console.error('ANGLE_instanced_arrays is unavailable');return false;}
+      const vs=`attribute vec3 aPosition;attribute vec3 aNormal;attribute vec4 aM0;attribute vec4 aM1;attribute vec4 aM2;attribute vec4 aM3;attribute vec4 aTint;uniform vec2 uResolution;uniform vec3 uLight;varying vec3 vNormal;varying vec3 vPosition;varying vec3 vColor;varying float vAlpha;varying float vBloom;void main(){mat4 M=mat4(aM0,aM1,aM2,aM3);vec3 p=(M*vec4(aPosition,1.0)).xyz;vec3 n=normalize(mat3(M)*aNormal);gl_Position=vec4(p.x*2.0/uResolution.x,p.y*2.0/uResolution.y,clamp(-p.z/120.0,-.95,.95),1.0);vPosition=p;vNormal=n;vColor=aTint.rgb;vAlpha=aTint.a;vBloom=aTint.w;}`;
+      const fs=`precision highp float;uniform vec3 uLight;uniform float uMatteMode;varying vec3 vNormal;varying vec3 vPosition;varying vec3 vColor;varying float vAlpha;varying float vBloom;void main(){vec3 N=normalize(vNormal),V=normalize(vec3(0.0,0.0,1.0)),L=normalize(uLight),H=normalize(L+V);float diff=max(dot(N,L),0.0);float ndv=clamp(dot(N,V),0.0,1.0);float spec=pow(max(dot(N,H),0.0),32.0);float broad=pow(max(dot(N,H),0.0),7.0);float rim=pow(1.0-ndv,2.0);float sheen=mix(1.0,.16,uMatteMode);vec3 side=vColor*(.18+.58*diff)+vColor*.20*rim;vec3 face=vColor*(.34+.72*diff)+vec3(1.0)*(.78*spec+.12*broad)*sheen+vColor*.20*rim;vec3 color=mix(side,face,step(.52,abs(N.z)));color=mix(color,vec3(1.0),vBloom*.22*sheen);gl_FragColor=vec4(pow(clamp(color,0.0,1.0),vec3(.90)),vAlpha);}`;
+      try{displayProgram=link(gl,vs,fs);gl.useProgram(displayProgram);displayLocations={position:gl.getAttribLocation(displayProgram,'aPosition'),normal:gl.getAttribLocation(displayProgram,'aNormal'),m0:gl.getAttribLocation(displayProgram,'aM0'),m1:gl.getAttribLocation(displayProgram,'aM1'),m2:gl.getAttribLocation(displayProgram,'aM2'),m3:gl.getAttribLocation(displayProgram,'aM3'),tint:gl.getAttribLocation(displayProgram,'aTint'),resolution:gl.getUniformLocation(displayProgram,'uResolution'),light:gl.getUniformLocation(displayProgram,'uLight'),matteMode:gl.getUniformLocation(displayProgram,'uMatteMode')};
+        const sources=window.HOPF_DIGIT_MODELS;if(!sources||sources.length!==10)throw Error('The ten source Blender digit meshes are missing.');
+        const bytes=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;};
+        modelData=sources.map(s=>{const vertices=new Float32Array(bytes(s.v).buffer);let minZ=Infinity,maxZ=-Infinity;for(let i=2;i<vertices.length;i+=6){minZ=Math.min(minZ,vertices[i]);maxZ=Math.max(maxZ,vertices[i]);}return{width:s.width,depth:maxZ-minZ,vertices,indices:new Uint16Array(bytes(s.i).buffer),indexCount:s.ic};});
+        digitMeshes=modelData.map(m=>{const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,m.vertices,gl.STATIC_DRAW);const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.indices,gl.STATIC_DRAW);return{vb,ib,count:m.indexCount,instances:gl.createBuffer(),instanceCount:0};});
+        gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.CULL_FACE);return true;
+      }catch(e){console.error('Digit renderer initialization failed:',e);return false;}
+    }
+    const sourceReady=initSource(),displayReady=initDisplay();
+    function makeRotation(){const ca=Math.cos(angleX),sa=Math.sin(angleX),cb=Math.cos(angleY),sb=Math.sin(angleY),cc=Math.cos(angleZ),sc=Math.sin(angleZ);return new Float32Array([cc*cb,sc*cb,-sb,cc*sb*sa-sc*ca,sc*sb*sa+cc*ca,cb*sa,cc*sb*ca+sc*sa,sc*sb*ca-cc*sa,cb*ca]);}
+    function renderSource(){const gl=sourceGl,R=makeRotation(),focal=Math.min(W,H)*.43*(camera-maxRadius)/maxRadius,near=Math.max(.001,camera-maxRadius-.25),far=camera+maxRadius+.25;gl.viewport(0,0,sourceW,sourceH);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(sourceProgram);gl.uniformMatrix3fv(sourceLocations.rotation,false,R);gl.uniform1f(sourceLocations.focal,focal);gl.uniform2f(sourceLocations.resolution,W,H);gl.uniform1f(sourceLocations.near,near);gl.uniform1f(sourceLocations.far,far);gl.bindBuffer(gl.ARRAY_BUFFER,sourceMeshBuffer);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,sourceIndexBuffer);if(sourceUint){gl.vertexAttribPointer(sourceLocations.position,3,gl.FLOAT,false,strideBytes,0);gl.vertexAttribPointer(sourceLocations.normal,3,gl.FLOAT,false,strideBytes,12);gl.vertexAttribPointer(sourceLocations.color,3,gl.FLOAT,false,strideBytes,24);gl.vertexAttribPointer(sourceLocations.layer,1,gl.FLOAT,false,strideBytes,36);gl.drawElements(gl.TRIANGLES,indexCount,gl.UNSIGNED_INT,0);}else for(let f=0;f<fiberCount;f++){const off=f*verticesPerFiber*strideBytes;gl.vertexAttribPointer(sourceLocations.position,3,gl.FLOAT,false,strideBytes,off);gl.vertexAttribPointer(sourceLocations.normal,3,gl.FLOAT,false,strideBytes,off+12);gl.vertexAttribPointer(sourceLocations.color,3,gl.FLOAT,false,strideBytes,off+24);gl.vertexAttribPointer(sourceLocations.layer,1,gl.FLOAT,false,strideBytes,off+36);gl.drawElements(gl.TRIANGLES,indicesPerFiber,gl.UNSIGNED_SHORT,0);}gl.readPixels(0,0,sourceW,sourceH,gl.RGBA,gl.UNSIGNED_BYTE,pixels);}
+    function buildInstances(){
+      const batches=Array.from({length:10},()=>[]),pulseScale=1+.035*matteMode*Math.sin(animationTime*2.7);
+      for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){
+        let r=0,g=0,b=0,covered=0,peak=0,layerSum=0;
+        for(let sy=0;sy<sampleY;sy++){
+          const py=sourceH-1-(gy*sampleY+sy),rowOffset=py*sourceW*4;
+          for(let sx=0;sx<sampleX;sx++){
+            const o=rowOffset+(gx*sampleX+sx)*4;
+            if(pixels[o+3]>12){const pr=pixels[o],pg=pixels[o+1],pb=pixels[o+2];r+=pr;g+=pg;b+=pb;covered++;layerSum+=((pixels[o+3]/255*bandCount)-1)/(bandCount-1);peak=Math.max(peak,(.2126*pr+.7152*pg+.0722*pb)/255);}
+          }
+        }
+        if(!covered)continue;
+        const coverage=covered/(sampleX*sampleY);r=Math.round(r/covered);g=Math.round(g/covered);b=Math.round(b/covered);
+        const lum=(.2126*r+.7152*g+.0722*b)/255,intensity=clamp(lum*(.32+.68*coverage),0,1),rampIndex=clamp(Math.round(1+intensity*(glyphRamp.length-2)),1,glyphRamp.length-1);
+        if(glyphRamp[rampIndex]===' ')continue;
+        const cellX=gx*cellW+cellW*.5,cellY=gy*cellH+cellH*.5;
+        const radial=Math.hypot((cellX-W*.5)/(Math.hypot(W*.5,H*.5)||1),(cellY-H*.5)/(Math.hypot(W*.5,H*.5)||1));
+        const revealEdge=revealProgress*1.08-radial;if(revealEdge<0)continue;
+        const revealAlpha=clamp(revealEdge/.09,0,1);
+        const digit=rampToDigit[rampIndex],m=modelData[digit],h=fontSize*dpr,w=cellW*dpr;
+        let x=cellX*dpr-canvas.width*.5,y=canvas.height*.5-cellY*dpr;
+        if(pointerStrength>.002){
+          let dx=cellX-pointerX,dy=cellY-pointerY,dist=Math.hypot(dx,dy),ux,uy;
+          if(dist<.01){const a=((gx*73856093)^(gy*19349663))%6283/1000;ux=Math.cos(a);uy=Math.sin(a);}else{ux=dx/dist;uy=dy/dist;}
+          const q=clamp(1-dist/112,0,1),falloff=q*q*(3-2*q),push=46*falloff*pointerStrength,swirl=13*falloff*pointerStrength;
+          x+=(ux*push-uy*swirl)*dpr;y-=(uy*push+ux*swirl)*dpr;
+        }
+        x*=pulseScale;y*=pulseScale;
+        const alpha=(.38+coverage*.62)*revealAlpha,bloom=peak>.78&&coverage>.32?Math.min(.34,(peak-.72)*.65):0;
+        let tintR=r/255,tintG=g/255,tintB=b/255;
+        if(matteMode>.001){
+          const count=mattePalette.length,layer=clamp(layerSum/covered*(count-1),0,count-1),shimmer=.14*Math.sin(animationTime*.72+gx*.014+gy*.018),phase=clamp(layer+shimmer,0,count-1),index=Math.min(count-2,Math.floor(phase)),blend=phase>=count-1?1:phase-index,ease=blend*blend*(3-2*blend),c0=mattePalette[index],c1=mattePalette[index+1],glow=.94+.06*Math.sin(animationTime*1.15+gx*.01+gy*.013);
+          tintR+=( (c0[0]+(c1[0]-c0[0])*ease)*glow-tintR)*matteMode;tintG+=( (c0[1]+(c1[1]-c0[1])*ease)*glow-tintG)*matteMode;tintB+=( (c0[2]+(c1[2]-c0[2])*ease)*glow-tintB)*matteMode;
+        }
+        const inkScale=.36+.64*(rampIndex-1)/(glyphRamp.length-2),sy=h*.90*inkScale*pulseScale,sz=h*1.30*inkScale*pulseScale,sx=Math.max(.08,(w*.92*inkScale-m.depth*sz*poseSb)/(m.width*poseCb))*pulseScale;
+        // Camera-facing mesh glyphs retain the exact old screen cells. Only the source
+        // raster evolves/rotates, so symbol identity, placement and palette change as before.
+        // A fixed shallow three-quarter view exposes the real extrusion on every glyph.
+        // It is a stable character pose, not per-frame object rotation.
+        batches[digit].push(poseCb*sx,0,-poseSb*sx,0,poseSb*poseSa*sy,poseCa*sy,poseCb*poseSa*sy,0,poseSb*poseCa*sz,-poseSa*sz,poseCb*poseCa*sz,0,x,y,0,1,tintR,tintG,tintB,alpha,bloom);
+      }
+      return batches;
+    }
+    function renderDigits(batches){const gl=displayGl;gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(displayProgram);gl.uniform2f(displayLocations.resolution,canvas.width,canvas.height);gl.uniform3f(displayLocations.light,-.38,.68,.94);gl.uniform1f(displayLocations.matteMode,matteMode);for(let d=0;d<digitMeshes.length;d++){const batch=batches[d],item=digitMeshes[d];item.instanceCount=batch.length/21;if(!item.instanceCount)continue;gl.bindBuffer(gl.ARRAY_BUFFER,item.vb);gl.vertexAttribPointer(displayLocations.position,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(displayLocations.position);gl.vertexAttribPointer(displayLocations.normal,3,gl.FLOAT,false,24,12);gl.enableVertexAttribArray(displayLocations.normal);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,item.ib);gl.bindBuffer(gl.ARRAY_BUFFER,item.instances);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(batch),gl.DYNAMIC_DRAW);const stride=21*4,attrs=[[displayLocations.m0,0],[displayLocations.m1,16],[displayLocations.m2,32],[displayLocations.m3,48],[displayLocations.tint,64]];for(const [loc,off] of attrs){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,4,gl.FLOAT,false,stride,off);instancing.vertexAttribDivisorANGLE(loc,1);}instancing.drawElementsInstancedANGLE(gl.TRIANGLES,item.count,gl.UNSIGNED_SHORT,0,item.instanceCount);for(const [loc] of attrs)instancing.vertexAttribDivisorANGLE(loc,0);}}
+    function render(){if(!sourceReady||!displayReady||!sourceW||!sourceH)return;renderSource();renderDigits(buildInstances());}
+    function resize(){const rect=canvas.getBoundingClientRect();W=Math.max(1,rect.width);H=Math.max(1,rect.height);dpr=Math.min(Math.max(window.devicePixelRatio||1,2),2);const pw=Math.round(W*dpr),ph=Math.round(H*dpr);if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;fontSize=clamp(Math.round(Math.min(W,H)/96),7,10);cellW=fontSize*.62;cellH=fontSize*1.04;cols=Math.max(1,Math.floor(W/cellW));rows=Math.max(1,Math.floor(H/cellH));sourceW=cols*sampleX;sourceH=rows*sampleY;if(sourceCanvas.width!==sourceW)sourceCanvas.width=sourceW;if(sourceCanvas.height!==sourceH)sourceCanvas.height=sourceH;pixels=new Uint8Array(sourceW*sourceH*4);if(sourceReady&&displayReady)render();}
+    canvas.addEventListener('pointermove',event=>{const rect=canvas.getBoundingClientRect();targetPointerX=event.clientX-rect.left;targetPointerY=event.clientY-rect.top;pointerActive=true;});
+    canvas.addEventListener('pointerleave',()=>{pointerActive=false;});
+    canvas.addEventListener('pointercancel',()=>{pointerActive=false;});
+    function toggleMatteMode(){targetMatteMode=targetMatteMode>.5?0:1;canvas.setAttribute('aria-pressed',String(targetMatteMode>.5));}
+    canvas.addEventListener('click',toggleMatteMode);
+    canvas.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMatteMode();}});
+    document.addEventListener('visibilitychange',()=>{lastTime=0;});
+    function animate(time){if(!lastTime)lastTime=time;if(!introStart)introStart=time||1;const dt=Math.min(.05,Math.max(0,(time-lastTime)/1000));lastTime=time;animationTime=time*.001;const intro=clamp((time-introStart)/3200,0,1);revealProgress=intro*intro*(3-2*intro);const pointerEase=1-Math.exp(-dt*12);pointerX+=(targetPointerX-pointerX)*pointerEase;pointerY+=(targetPointerY-pointerY)*pointerEase;pointerStrength+=((pointerActive?1:0)-pointerStrength)*(1-Math.exp(-dt*7));matteMode+=(targetMatteMode-matteMode)*(1-Math.exp(-dt*3));angleX+=dt*.19;angleY+=dt*.29;angleZ+=dt*.105;if(time-lastRender>=renderInterval){render();lastRender=time;}requestAnimationFrame(animate);}
+    if(!sourceReady||!displayReady)console.error('3D digit Hopf rendering could not initialize.');new ResizeObserver(resize).observe(canvas);resize();requestAnimationFrame(animate);
+  })();
+  </script>
+</body>
+</html>
