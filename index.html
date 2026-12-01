@@ -84,7 +84,9 @@
     'use strict';
     let canvas=document.getElementById('scene'),worker=null,renderer=null,failed=false,mattePressed=false;
     let pointer={x:0,y:0,active:false},pointerFrame=0,sizeObserver=null;
-    const ratio=()=>Math.min(window.devicePixelRatio||1,2);
+    // Keep the original supersampled rendering density. This is intentionally 2x
+    // even on 1x displays because the digits are small, lit 3D meshes.
+    const ratio=()=>Math.min(Math.max(window.devicePixelRatio||1,2),2);
     function size(){const r=canvas.getBoundingClientRect();return{width:Math.max(1,r.width),height:Math.max(1,r.height),pixelRatio:ratio()};}
     function send(message){if(worker&&!failed)worker.postMessage(message);else if(renderer){if(message.type==='resize')renderer.resize(message.width,message.height,message.pixelRatio);else if(message.type==='pointer')renderer.setPointer(message.x,message.y,message.active);else if(message.type==='toggle')renderer.toggleMatteMode();else if(message.type==='visibility')renderer.setVisible(message.visible);}}
     function resize(){send({type:'resize',...size()});}
