@@ -198,11 +198,16 @@
           tintR+=( (c0[0]+(c1[0]-c0[0])*ease)*glow-tintR)*matteMode;tintG+=( (c0[1]+(c1[1]-c0[1])*ease)*glow-tintG)*matteMode;tintB+=( (c0[2]+(c1[2]-c0[2])*ease)*glow-tintB)*matteMode;
         }
         const inkScale=.36+.64*(rampIndex-1)/(glyphRamp.length-2),sy=h*.90*inkScale*pulseScale,sz=h*1.30*inkScale*pulseScale,sx=Math.max(.08,(w*.92*inkScale-m.depth*sz*poseSb)/(m.width*poseCb))*pulseScale;
-        // Camera-facing mesh glyphs retain the exact old screen cells. Only the source
-        // raster evolves/rotates, so symbol identity, placement and palette change as before.
-        // A fixed shallow three-quarter view exposes the real extrusion on every glyph.
-        // It is a stable character pose, not per-frame object rotation.
-        batches[digit].push(poseCb*sx,0,-poseSb*sx,0,poseSb*poseSa*sy,poseCa*sy,poseCb*poseSa*sy,0,poseSb*poseCa*sz,-poseSa*sz,poseCb*poseCa*sz,0,x,y,0,1,tintR,tintG,tintB,alpha,bloom);
+        // Give each instance its own phase and slightly different angular speed. Rotate
+        // around the glyph's local vertical axis so the real extrusion turns edge-on and
+        // back while each character remains anchored to its original screen-space cell.
+        const spinSeed=(gx*37+gy*91)%997,spinPhase=spinSeed/997*Math.PI*2;
+        const spin=animationTime*(7.2+(spinSeed%17)*.055)+spinPhase,cs=Math.cos(spin),sn=Math.sin(spin);
+        const x0=poseCb*sx,z0=-poseSb*sx;
+        const x2=poseSb*poseCa*sz,z2=poseCb*poseCa*sz;
+        const rx0=x0*cs-x2*sn,rz0=z0*cs-z2*sn;
+        const rx2=x0*sn+x2*cs,rz2=z0*sn+z2*cs;
+        batches[digit].push(rx0,0,rz0,0,poseSb*poseSa*sy,poseCa*sy,poseCb*poseSa*sy,0,rx2,-poseSa*sz,rz2,0,x,y,0,1,tintR,tintG,tintB,alpha,bloom);
       }
       return batches;
     }
