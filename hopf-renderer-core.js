@@ -55,6 +55,7 @@ globalThis.createHopfRenderer = function(canvas, digitSources) {
     let sourceProgram,sourceLocations,sourceMeshBuffer,sourceIndexBuffer,sourceUint=false,sourceDraws=[];
     let displayProgram,displayLocations,instancing,digitMeshes=[],modelData=[];
     let instanceBatches=Array.from({length:10},()=>new Float32Array(256*21)),instanceCounts=new Uint32Array(10);
+    let cellCentersX=new Float64Array(0),cellCentersY=new Float64Array(0),cellRadial=new Float64Array(0),cellSpinSeed=new Uint16Array(0);
     function shader(gl,type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const e=gl.getShaderInfoLog(s);gl.deleteShader(s);throw Error(e||'Shader compilation failed');}return s;}
     function link(gl,vs,fs){const p=gl.createProgram(),v=shader(gl,gl.VERTEX_SHADER,vs),f=shader(gl,gl.FRAGMENT_SHADER,fs);gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);gl.deleteShader(v);gl.deleteShader(f);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)||'Program link failed');return p;}
     function initSource(){
@@ -84,11 +85,24 @@ globalThis.createHopfRenderer = function(canvas, digitSources) {
     const sourceReady=initSource(),displayReady=initDisplay();
     if(!sourceReady||!displayReady)throw new Error('Hopf WebGL renderer could not initialize.');
     const rotationMatrix=new Float32Array(9);
+    function rebuildCellCache(){
+      const count=cols*rows;
+      cellCentersX=new Float64Array(cols);cellCentersY=new Float64Array(rows);
+      cellRadial=new Float64Array(count);cellSpinSeed=new Uint16Array(count);
+      const halfDiagonal=Math.hypot(W*.5,H*.5)||1;
+      for(let gx=0;gx<cols;gx++)cellCentersX[gx]=gx*cellW+cellW*.5;
+      for(let gy=0;gy<rows;gy++)cellCentersY[gy]=gy*cellH+cellH*.5;
+      for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){
+        const index=gy*cols+gx,cellX=cellCentersX[gx],cellY=cellCentersY[gy];
+        cellRadial[index]=Math.hypot((cellX-W*.5)/halfDiagonal,(cellY-H*.5)/halfDiagonal);
+        cellSpinSeed[index]=(gx*37+gy*91)%997;
+      }
+    }
     function makeRotation(){const ca=Math.cos(angleX),sa=Math.sin(angleX),cb=Math.cos(angleY),sb=Math.sin(angleY),cc=Math.cos(angleZ),sc=Math.sin(angleZ);rotationMatrix[0]=cc*cb;rotationMatrix[1]=sc*cb;rotationMatrix[2]=-sb;rotationMatrix[3]=cc*sb*sa-sc*ca;rotationMatrix[4]=sc*sb*sa+cc*ca;rotationMatrix[5]=cb*sa;rotationMatrix[6]=cc*sb*ca+sc*sa;rotationMatrix[7]=sc*sb*ca-cc*sa;rotationMatrix[8]=cb*ca;return rotationMatrix;}
     function renderSource(){const gl=sourceGl,R=makeRotation(),focal=Math.min(W,H)*.43*(camera-maxRadius)/maxRadius,near=Math.max(.001,camera-maxRadius-.25),far=camera+maxRadius+.25;gl.viewport(0,0,sourceW,sourceH);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(sourceProgram);gl.uniformMatrix3fv(sourceLocations.rotation,false,R);gl.uniform1f(sourceLocations.focal,focal);gl.uniform2f(sourceLocations.resolution,W,H);gl.uniform1f(sourceLocations.near,near);gl.uniform1f(sourceLocations.far,far);gl.bindBuffer(gl.ARRAY_BUFFER,sourceMeshBuffer);if(sourceUint){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,sourceIndexBuffer);gl.vertexAttribPointer(sourceLocations.position,3,gl.FLOAT,false,strideBytes,0);gl.vertexAttribPointer(sourceLocations.normal,3,gl.FLOAT,false,strideBytes,12);gl.vertexAttribPointer(sourceLocations.color,3,gl.FLOAT,false,strideBytes,24);gl.vertexAttribPointer(sourceLocations.layer,1,gl.FLOAT,false,strideBytes,36);gl.drawElements(gl.TRIANGLES,indexCount,gl.UNSIGNED_INT,0);}else for(const draw of sourceDraws){const off=draw.start*verticesPerFiber*strideBytes;gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,draw.buffer);gl.vertexAttribPointer(sourceLocations.position,3,gl.FLOAT,false,strideBytes,off);gl.vertexAttribPointer(sourceLocations.normal,3,gl.FLOAT,false,strideBytes,off+12);gl.vertexAttribPointer(sourceLocations.color,3,gl.FLOAT,false,strideBytes,off+24);gl.vertexAttribPointer(sourceLocations.layer,1,gl.FLOAT,false,strideBytes,off+36);gl.drawElements(gl.TRIANGLES,draw.count*indicesPerFiber,gl.UNSIGNED_SHORT,0);}gl.readPixels(0,0,sourceW,sourceH,gl.RGBA,gl.UNSIGNED_BYTE,pixels);}
     function reserveInstanceBuffer(digit,required){let batch=instanceBatches[digit];if(required*21>batch.length){const capacity=Math.max(required,Math.ceil(batch.length/21*1.5));const grown=new Float32Array(capacity*21);grown.set(batch);instanceBatches[digit]=batch=grown;}return batch;}
     function buildInstances(){
-      instanceCounts.fill(0);const pulseScale=1+.035*matteMode*Math.sin(animationTime*2.7),halfDiagonal=Math.hypot(W*.5,H*.5)||1;
+      instanceCounts.fill(0);const pulseScale=1+.035*matteMode*Math.sin(animationTime*2.7);
       for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){
         let r=0,g=0,b=0,covered=0,peak=0,layerSum=0;
         for(let sy=0;sy<sampleY;sy++){
@@ -102,8 +116,7 @@ globalThis.createHopfRenderer = function(canvas, digitSources) {
         const coverage=covered/(sampleX*sampleY);r=Math.round(r/covered);g=Math.round(g/covered);b=Math.round(b/covered);
         const lum=(.2126*r+.7152*g+.0722*b)/255,intensity=clamp(lum*(.32+.68*coverage),0,1),rampIndex=clamp(Math.round(1+intensity*(glyphRamp.length-2)),1,glyphRamp.length-1);
         if(glyphRamp[rampIndex]===' ')continue;
-        const cellX=gx*cellW+cellW*.5,cellY=gy*cellH+cellH*.5;
-        const radial=Math.hypot((cellX-W*.5)/halfDiagonal,(cellY-H*.5)/halfDiagonal);
+        const cellIndex=gy*cols+gx,cellX=cellCentersX[gx],cellY=cellCentersY[gy],radial=cellRadial[cellIndex];
         const revealEdge=revealProgress*1.08-radial;if(revealEdge<0)continue;
         const revealAlpha=clamp(revealEdge/.09,0,1);
         const digit=rampToDigit[rampIndex],m=modelData[digit],h=fontSize*dpr,w=cellW*dpr;
@@ -125,7 +138,7 @@ globalThis.createHopfRenderer = function(canvas, digitSources) {
         // Give each instance its own phase and slightly different angular speed. Rotate
         // around the glyph's local vertical axis so the real extrusion turns edge-on and
         // back while each character remains anchored to its original screen-space cell.
-        const spinSeed=(gx*37+gy*91)%997,spinPhase=spinSeed/997*Math.PI*2;
+        const spinSeed=cellSpinSeed[cellIndex],spinPhase=spinSeed/997*Math.PI*2;
         const spin=animationTime*(7.2+(spinSeed%17)*.055)+spinPhase,cs=Math.cos(spin),sn=Math.sin(spin);
         const x0=poseCb*sx,z0=-poseSb*sx;
         const x2=poseSb*poseCa*sz,z2=poseCb*poseCa*sz;
@@ -142,7 +155,7 @@ globalThis.createHopfRenderer = function(canvas, digitSources) {
     }
     function renderDigits(counts){const gl=displayGl;gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(displayProgram);gl.uniform2f(displayLocations.resolution,canvas.width,canvas.height);gl.uniform3f(displayLocations.light,-.38,.68,.94);gl.uniform1f(displayLocations.matteMode,matteMode);for(let d=0;d<digitMeshes.length;d++){const batch=instanceBatches[d],item=digitMeshes[d];item.instanceCount=counts[d];if(!item.instanceCount)continue;gl.bindBuffer(gl.ARRAY_BUFFER,item.vb);gl.vertexAttribPointer(displayLocations.position,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(displayLocations.position);gl.vertexAttribPointer(displayLocations.normal,3,gl.FLOAT,false,24,12);gl.enableVertexAttribArray(displayLocations.normal);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,item.ib);gl.bindBuffer(gl.ARRAY_BUFFER,item.instances);if(item.instanceCapacityBytes<batch.byteLength){gl.bufferData(gl.ARRAY_BUFFER,batch.byteLength,gl.DYNAMIC_DRAW);item.instanceCapacityBytes=batch.byteLength;}gl.bufferSubData(gl.ARRAY_BUFFER,0,batch.subarray(0,item.instanceCount*21));const stride=21*4,attrs=[[displayLocations.m0,0],[displayLocations.m1,16],[displayLocations.m2,32],[displayLocations.m3,48],[displayLocations.tint,64]];for(const [loc,off] of attrs){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,4,gl.FLOAT,false,stride,off);instancing.vertexAttribDivisorANGLE(loc,1);}instancing.drawElementsInstancedANGLE(gl.TRIANGLES,item.count,gl.UNSIGNED_SHORT,0,item.instanceCount);for(const [loc] of attrs)instancing.vertexAttribDivisorANGLE(loc,0);}}
     function render(){if(!sourceW||!sourceH)return;renderSource();renderDigits(buildInstances());}
-    function resize(width,height,pixelRatio){W=Math.max(1,width);H=Math.max(1,height);dpr=Math.min(Math.max(pixelRatio||1,2),2);const pw=Math.round(W*dpr),ph=Math.round(H*dpr);if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;fontSize=clamp(Math.round(Math.min(W,H)/96),7,10);cellW=fontSize*.62;cellH=fontSize*1.04;cols=Math.max(1,Math.floor(W/cellW));rows=Math.max(1,Math.floor(H/cellH));sourceW=cols*sampleX;sourceH=rows*sampleY;if(sourceCanvas.width!==sourceW)sourceCanvas.width=sourceW;if(sourceCanvas.height!==sourceH)sourceCanvas.height=sourceH;pixels=new Uint8Array(sourceW*sourceH*4);render();}
+    function resize(width,height,pixelRatio){const nextW=Math.max(1,width),nextH=Math.max(1,height),nextDpr=Math.min(Math.max(pixelRatio||1,2),2);if(nextW===W&&nextH===H&&nextDpr===dpr)return;const dimensionsChanged=nextW!==W||nextH!==H;W=nextW;H=nextH;dpr=nextDpr;const pw=Math.round(W*dpr),ph=Math.round(H*dpr);fontSize=clamp(Math.round(Math.min(W,H)/96),7,10);cellW=fontSize*.62;cellH=fontSize*1.04;const nextCols=Math.max(1,Math.floor(W/cellW)),nextRows=Math.max(1,Math.floor(H/cellH)),gridChanged=nextCols!==cols||nextRows!==rows;cols=nextCols;rows=nextRows;if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;sourceW=cols*sampleX;sourceH=rows*sampleY;if(sourceCanvas.width!==sourceW)sourceCanvas.width=sourceW;if(sourceCanvas.height!==sourceH)sourceCanvas.height=sourceH;if(pixels.length!==sourceW*sourceH*4)pixels=new Uint8Array(sourceW*sourceH*4);if(dimensionsChanged||gridChanged||cellRadial.length!==cols*rows)rebuildCellCache();render();}
     function setPointer(x,y,active){targetPointerX=x;targetPointerY=y;pointerActive=!!active;}
     function toggleMatteMode(){targetMatteMode=targetMatteMode>.5?0:1;return targetMatteMode>.5;}
     function setVisible(next){visible=!!next;if(!visible){if(rafId)cancelFrame(rafId);rafId=0;lastTime=0;return;}if(!rafId)rafId=requestFrame(animate);}
