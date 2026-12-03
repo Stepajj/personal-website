@@ -84,6 +84,9 @@
     'use strict';
     let canvas=document.getElementById('scene'),worker=null,renderer=null,failed=false,mattePressed=false;
     let pointer={x:0,y:0,active:false},pointerFrame=0,sizeObserver=null;
+    // Append ?glyphDensity=original to compare against the original grid and glyph size.
+    const originalGlyphDensity=new URLSearchParams(location.search).get('glyphDensity')==='original';
+    const rendererOptions=originalGlyphDensity?{symbolReduction:0,glyphScale:1}:{symbolReduction:.30,glyphScale:1.30};
     // Keep 2x supersampling so the small lit 3D digits retain their original crisp edges.
     const ratio=()=>Math.min(Math.max(window.devicePixelRatio||1,2),2);
     function size(){const r=canvas.getBoundingClientRect();return{width:Math.max(1,r.width),height:Math.max(1,r.height),pixelRatio:ratio()};}
@@ -98,10 +101,10 @@
     }
     function freshCanvas(){const next=document.createElement('canvas');next.id='scene';next.setAttribute('role','button');next.tabIndex=0;next.setAttribute('aria-pressed',String(mattePressed));next.setAttribute('aria-label','Click to toggle the pulsing color palette');canvas.replaceWith(next);canvas=next;bindEvents(canvas);watchSize();}
     function loadModels(){if(globalThis.HOPF_DIGIT_MODELS)return Promise.resolve();return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=new URL('digit-models.js',document.baseURI).href;script.onload=resolve;script.onerror=()=>reject(new Error('Could not load digit-models.js'));document.head.appendChild(script);});}
-    function fallback(reason){if(failed)return;failed=true;if(worker){worker.terminate();worker=null;}console.warn('Hopf Worker unavailable; using the main-thread renderer.',reason||'');freshCanvas();loadModels().then(()=>{renderer=globalThis.createHopfRenderer(canvas,globalThis.HOPF_DIGIT_MODELS);if(mattePressed)renderer.toggleMatteMode();const initial=size();renderer.resize(initial.width,initial.height,initial.pixelRatio);renderer.setPointer(pointer.x,pointer.y,pointer.active);renderer.setVisible(!document.hidden);renderer.start();}).catch(error=>console.error('Hopf renderer could not start:',error));}
+    function fallback(reason){if(failed)return;failed=true;if(worker){worker.terminate();worker=null;}console.warn('Hopf Worker unavailable; using the main-thread renderer.',reason||'');freshCanvas();loadModels().then(()=>{renderer=globalThis.createHopfRenderer(canvas,globalThis.HOPF_DIGIT_MODELS,rendererOptions);if(mattePressed)renderer.toggleMatteMode();const initial=size();renderer.resize(initial.width,initial.height,initial.pixelRatio);renderer.setPointer(pointer.x,pointer.y,pointer.active);renderer.setVisible(!document.hidden);renderer.start();}).catch(error=>console.error('Hopf renderer could not start:',error));}
     bindEvents(canvas);
     if(window.Worker&&HTMLCanvasElement.prototype.transferControlToOffscreen){
-      try{worker=new Worker(new URL('hopf-renderer-worker.js',document.baseURI));worker.onmessage=event=>{const data=event.data||{};if(data.type==='error')fallback(new Error(data.message));else if(data.type==='matte'){mattePressed=!!data.value;canvas.setAttribute('aria-pressed',String(mattePressed));}};worker.onerror=event=>fallback(event.message||'Worker initialization failed');const offscreen=canvas.transferControlToOffscreen();const initial=size();worker.postMessage({type:'init',canvas:offscreen,...initial},[offscreen]);watchSize();send({type:'visibility',visible:!document.hidden});}
+      try{worker=new Worker(new URL('hopf-renderer-worker.js',document.baseURI));worker.onmessage=event=>{const data=event.data||{};if(data.type==='error')fallback(new Error(data.message));else if(data.type==='matte'){mattePressed=!!data.value;canvas.setAttribute('aria-pressed',String(mattePressed));}};worker.onerror=event=>fallback(event.message||'Worker initialization failed');const offscreen=canvas.transferControlToOffscreen();const initial=size();worker.postMessage({type:'init',canvas:offscreen,rendererOptions,...initial},[offscreen]);watchSize();send({type:'visibility',visible:!document.hidden});}
       catch(error){fallback(error);}
     }else fallback('OffscreenCanvas Worker support is unavailable');
     document.addEventListener('visibilitychange',()=>send({type:'visibility',visible:!document.hidden}));

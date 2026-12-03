@@ -4,7 +4,7 @@ self.onmessage=event=>{
   const data=event.data||{};
   try{
     if(data.type==='init'){
-      renderer=self.createHopfRenderer(data.canvas,self.HOPF_DIGIT_MODELS);
+      renderer=self.createHopfRenderer(data.canvas,self.HOPF_DIGIT_MODELS,data.rendererOptions);
       if(!renderer.ready)throw new Error('WebGL renderer initialization failed');
       renderer.resize(data.width,data.height,data.pixelRatio);
       renderer.start();

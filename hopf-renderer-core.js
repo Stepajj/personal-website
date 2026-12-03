@@ -1,5 +1,6 @@
-globalThis.createHopfRenderer = function(canvas, digitSources) {
+globalThis.createHopfRenderer = function(canvas, digitSources, options) {
     'use strict';
+    options=options||{};
     const displayGl=canvas.getContext('webgl',{alpha:false,antialias:true,depth:true,powerPreference:'high-performance'});
     const sourceCanvas=typeof document==='undefined'?new OffscreenCanvas(1,1):document.createElement('canvas');
     const sourceGl=sourceCanvas.getContext('webgl',{alpha:true,antialias:true,depth:true,stencil:false,premultipliedAlpha:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
@@ -13,6 +14,9 @@ globalThis.createHopfRenderer = function(canvas, digitSources) {
     const vertexCount=fiberCount*verticesPerFiber,indicesPerFiber=along*around*6,indexCount=fiberCount*indicesPerFiber;
     const strideFloats=10,strideBytes=strideFloats*4;let mesh=new Float32Array(vertexCount*strideFloats);
     const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+    const symbolReduction=Number.isFinite(options.symbolReduction)?clamp(options.symbolReduction,0,.8):.30;
+    const glyphScale=Number.isFinite(options.glyphScale)?clamp(options.glyphScale,.5,2):1.30;
+    const cellSpacingScale=1/Math.sqrt(1-symbolReduction);
     const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
     function norm3(x,y,z){const n=Math.hypot(x,y,z)||1;return[x/n,y/n,z/n];}
     function cross3(ax,ay,az,bx,by,bz){return[ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx];}
@@ -119,7 +123,7 @@ globalThis.createHopfRenderer = function(canvas, digitSources) {
         const cellIndex=gy*cols+gx,cellX=cellCentersX[gx],cellY=cellCentersY[gy],radial=cellRadial[cellIndex];
         const revealEdge=revealProgress*1.08-radial;if(revealEdge<0)continue;
         const revealAlpha=clamp(revealEdge/.09,0,1);
-        const digit=rampToDigit[rampIndex],m=modelData[digit],h=fontSize*dpr,w=cellW*dpr;
+        const digit=rampToDigit[rampIndex],m=modelData[digit],h=fontSize*dpr*glyphScale,w=cellW*dpr*glyphScale;
         let x=cellX*dpr-canvas.width*.5,y=canvas.height*.5-cellY*dpr;
         if(pointerStrength>.002){
           let dx=cellX-pointerX,dy=cellY-pointerY,dist=Math.hypot(dx,dy),ux,uy;
@@ -156,7 +160,7 @@ globalThis.createHopfRenderer = function(canvas, digitSources) {
     function renderDigits(counts){const gl=displayGl;gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(displayProgram);gl.uniform2f(displayLocations.resolution,canvas.width,canvas.height);gl.uniform3f(displayLocations.light,-.38,.68,.94);gl.uniform1f(displayLocations.matteMode,matteMode);for(let d=0;d<digitMeshes.length;d++){const batch=instanceBatches[d],item=digitMeshes[d];item.instanceCount=counts[d];if(!item.instanceCount)continue;gl.bindBuffer(gl.ARRAY_BUFFER,item.vb);gl.vertexAttribPointer(displayLocations.position,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(displayLocations.position);gl.vertexAttribPointer(displayLocations.normal,3,gl.FLOAT,false,24,12);gl.enableVertexAttribArray(displayLocations.normal);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,item.ib);gl.bindBuffer(gl.ARRAY_BUFFER,item.instances);if(item.instanceCapacityBytes<batch.byteLength){gl.bufferData(gl.ARRAY_BUFFER,batch.byteLength,gl.DYNAMIC_DRAW);item.instanceCapacityBytes=batch.byteLength;}gl.bufferSubData(gl.ARRAY_BUFFER,0,batch.subarray(0,item.instanceCount*21));const stride=21*4,attrs=[[displayLocations.m0,0],[displayLocations.m1,16],[displayLocations.m2,32],[displayLocations.m3,48],[displayLocations.tint,64]];for(const [loc,off] of attrs){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,4,gl.FLOAT,false,stride,off);instancing.vertexAttribDivisorANGLE(loc,1);}instancing.drawElementsInstancedANGLE(gl.TRIANGLES,item.count,gl.UNSIGNED_SHORT,0,item.instanceCount);for(const [loc] of attrs)instancing.vertexAttribDivisorANGLE(loc,0);}}
     function render(){if(!sourceW||!sourceH)return;renderSource();renderDigits(buildInstances());}
     function renderMeasured(){render();lastRender=performance.now();}
-    function resize(width,height,pixelRatio){const nextW=Math.max(1,width),nextH=Math.max(1,height),nextDpr=Math.min(Math.max(pixelRatio||1,2),2);if(nextW===W&&nextH===H&&nextDpr===dpr)return;const dimensionsChanged=nextW!==W||nextH!==H;W=nextW;H=nextH;dpr=nextDpr;const pw=Math.round(W*dpr),ph=Math.round(H*dpr);fontSize=clamp(Math.round(Math.min(W,H)/96),7,10);cellW=fontSize*.62;cellH=fontSize*1.04;const nextCols=Math.max(1,Math.floor(W/cellW)),nextRows=Math.max(1,Math.floor(H/cellH)),gridChanged=nextCols!==cols||nextRows!==rows;cols=nextCols;rows=nextRows;if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;sourceW=cols*sampleX;sourceH=rows*sampleY;if(sourceCanvas.width!==sourceW)sourceCanvas.width=sourceW;if(sourceCanvas.height!==sourceH)sourceCanvas.height=sourceH;if(pixels.length!==sourceW*sourceH*4)pixels=new Uint8Array(sourceW*sourceH*4);if(dimensionsChanged||gridChanged||cellRadial.length!==cols*rows)rebuildCellCache();renderMeasured();}
+    function resize(width,height,pixelRatio){const nextW=Math.max(1,width),nextH=Math.max(1,height),nextDpr=Math.min(Math.max(pixelRatio||1,2),2);if(nextW===W&&nextH===H&&nextDpr===dpr)return;const dimensionsChanged=nextW!==W||nextH!==H;W=nextW;H=nextH;dpr=nextDpr;const pw=Math.round(W*dpr),ph=Math.round(H*dpr);fontSize=clamp(Math.round(Math.min(W,H)/96),7,10);cellW=fontSize*.62*cellSpacingScale;cellH=fontSize*1.04*cellSpacingScale;const nextCols=Math.max(1,Math.floor(W/cellW)),nextRows=Math.max(1,Math.floor(H/cellH)),gridChanged=nextCols!==cols||nextRows!==rows;cols=nextCols;rows=nextRows;if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;sourceW=cols*sampleX;sourceH=rows*sampleY;if(sourceCanvas.width!==sourceW)sourceCanvas.width=sourceW;if(sourceCanvas.height!==sourceH)sourceCanvas.height=sourceH;if(pixels.length!==sourceW*sourceH*4)pixels=new Uint8Array(sourceW*sourceH*4);if(dimensionsChanged||gridChanged||cellRadial.length!==cols*rows)rebuildCellCache();renderMeasured();}
     function setPointer(x,y,active){targetPointerX=x;targetPointerY=y;pointerActive=!!active;}
     function toggleMatteMode(){targetMatteMode=targetMatteMode>.5?0:1;return targetMatteMode>.5;}
     // Keep the full-detail 3D scene, but leave the GPU idle when a frame is expensive.
