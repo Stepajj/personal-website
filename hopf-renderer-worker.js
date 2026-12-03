@@ -1,5 +1,6 @@
 importScripts('digit-models.js','hopf-renderer-core.js');
 let renderer=null;
+let statsTimer=0;
 self.onmessage=event=>{
   const data=event.data||{};
   try{
@@ -8,6 +9,7 @@ self.onmessage=event=>{
       if(!renderer.ready)throw new Error('WebGL renderer initialization failed');
       renderer.resize(data.width,data.height,data.pixelRatio);
       renderer.start();
+      if(data.rendererOptions&&data.rendererOptions.performanceStats){if(statsTimer)clearInterval(statsTimer);statsTimer=setInterval(()=>{if(renderer)self.postMessage({type:'perf',stats:renderer.getStats()});},2000);}
       self.postMessage({type:'ready'});
     }else if(!renderer)return;
     else if(data.type==='resize')renderer.resize(data.width,data.height,data.pixelRatio);
