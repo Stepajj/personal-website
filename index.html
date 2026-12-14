@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#000000">
-  <title>Hopf Fibration — 3D Digit Glyphs</title>
+  <meta name="description" content="Stepan Hrableuski — Full Stack Developer. Thoughtful software, built to move businesses forward." />
+  <title>Stepan Hrableuski — Full Stack Developer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -15,18 +16,26 @@
       --muted: rgba(224,232,240,.62);
     }
     * { box-sizing: border-box; }
-    html, body {
-      width: 100%; height: 100%; margin: 0; overflow: hidden;
-      background: #000; color: var(--ink);
+    html, body { width:100%; min-height:100%; margin:0; background:#000; color:var(--ink); }
+    body {
       font-family: Manrope, Inter, ui-sans-serif, system-ui, sans-serif;
     }
-    #scene { display: block; position: absolute; z-index: 0; top: 0; right: 0; width: 58%; height: 100%; outline: none; }
-    .site-header { position:absolute; z-index:3; inset:0 0 auto; height:88px; padding:0 6.2%; display:flex; align-items:center; justify-content:space-between; pointer-events:none; }
+    main { height:100vh; height:100svh; overflow-y:auto; overscroll-behavior-y:contain; scroll-snap-type:y mandatory; scroll-behavior:smooth; scrollbar-width:none; }
+    main.spring-scrolling { scroll-snap-type:none; }
+    main::-webkit-scrollbar { display:none; }
+    .panel { position:relative; min-height:100vh; height:100vh; min-height:100svh; height:100svh; overflow:hidden; scroll-snap-align:start; scroll-snap-stop:always; }
+    .hero-panel { background:#000; }
+    #scene { display:block; position:absolute; z-index:0; top:0; right:0; width:58%; height:100%; outline:none; }
+    .site-header { position:fixed; z-index:5; inset:0 0 auto; height:88px; padding:0 6.2%; display:flex; align-items:center; justify-content:space-between; pointer-events:none; transition:color .35s ease; }
     .brand { display:flex; align-items:center; gap:12px; color:rgba(242,246,250,.84); text-decoration:none; font:500 10px/1 Geist, sans-serif; letter-spacing:.16em; pointer-events:auto; }
     .brand-mark { width:27px; height:27px; border:1px solid rgba(235,242,250,.55); border-radius:50%; display:grid; place-items:center; font:400 10px/1 Geist,sans-serif; letter-spacing:-.08em; }
     .nav { display:flex; gap:clamp(22px,3.8vw,56px); align-items:center; pointer-events:auto; }
     .nav a { color:rgba(230,237,245,.67); text-decoration:none; font-size:11px; letter-spacing:.055em; transition:color .25s ease; }
     .nav a:hover { color:#fff; }
+    .site-header.on-about .brand { color:#17191b; }
+    .site-header.on-about .brand-mark { border-color:rgba(20,23,26,.55); }
+    .site-header.on-about .nav a { color:rgba(20,23,26,.62); }
+    .site-header.on-about .nav a:hover { color:#000; }
     .hero { position:absolute; z-index:2; left:8.2%; top:48%; transform:translateY(-50%); width:min(38%,530px); pointer-events:none; }
     .eyebrow { margin:0 0 24px; color:var(--muted); font:500 10px/1.5 Geist,sans-serif; letter-spacing:.21em; text-transform:uppercase; }
     h1 { margin:0; color:#f3f5f7; font:300 clamp(48px,6.6vw,94px)/.93 Geist,Manrope,sans-serif; letter-spacing:-.075em; }
@@ -41,13 +50,36 @@
     .partners { position:absolute; z-index:2; left:50%; bottom:4.7%; transform:translateX(-50%); display:flex; align-items:center; gap:clamp(22px,4vw,60px); color:rgba(238,243,248,.58); pointer-events:none; }
     .partner { display:flex; align-items:center; gap:8px; white-space:nowrap; font:500 9px/1 Geist,sans-serif; letter-spacing:.12em; }
     .partner svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.1; }
+    .about-panel { background:#e9e7e1; color:#151719; padding:clamp(112px,17vh,168px) 8.2% 7vh; display:grid; grid-template-columns:minmax(0,1.3fr) minmax(220px,.7fr); grid-template-rows:auto 1fr auto; column-gap:8vw; }
+    .about-kicker { grid-column:1/-1; margin:0 0 clamp(28px,5vh,54px); color:rgba(21,23,25,.54); font:500 10px/1.5 Geist,sans-serif; letter-spacing:.2em; text-transform:uppercase; }
+    .about-title { align-self:start; max-width:790px; margin:0; font:300 clamp(46px,7.1vw,100px)/.91 Geist,Manrope,sans-serif; letter-spacing:-.078em; }
+    .about-title span { display:block; }
+    .about-aside { align-self:end; max-width:330px; padding-bottom:.6em; }
+    .about-aside p { margin:0; font-size:clamp(13px,1.1vw,15px); line-height:1.85; color:rgba(21,23,25,.72); }
+    .about-aside .about-lead { margin-bottom:22px; color:#151719; font-size:clamp(16px,1.45vw,20px); line-height:1.5; letter-spacing:-.025em; }
+    .about-rule { grid-column:1/-1; align-self:end; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; border-top:1px solid rgba(21,23,25,.28); padding-top:18px; margin-top:clamp(45px,9vh,100px); }
+    .principle { position:relative; min-height:82px; padding-right:20px; }
+    .principle-index { display:block; margin-bottom:14px; color:rgba(21,23,25,.45); font:400 9px/1 Geist,monospace; letter-spacing:.08em; }
+    .principle-title { margin:0 0 6px; font:500 13px/1.3 Geist,sans-serif; letter-spacing:-.015em; }
+    .principle-copy { margin:0; color:rgba(21,23,25,.58); font-size:11px; line-height:1.6; }
+    .about-footer { grid-column:1/-1; align-self:end; display:flex; justify-content:space-between; margin-top:20px; color:rgba(21,23,25,.48); font:400 9px/1.5 Geist,sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+    .about-footer a { color:inherit; text-decoration:none; border-bottom:1px solid rgba(21,23,25,.35); padding-bottom:3px; }
+    .about-footer a:hover { color:#111; border-color:#111; }
+    @media (prefers-reduced-motion: no-preference) {
+      #about.is-active .about-title span:last-child { animation: title-settle .9s cubic-bezier(.2,.8,.2,1) both; animation-delay:.12s; }
+      #about.is-active .principle { animation: note-arrive .65s ease-out both; }
+      #about.is-active .principle:nth-child(2) { animation-delay:.1s; }
+      #about.is-active .principle:nth-child(3) { animation-delay:.2s; }
+      @keyframes title-settle { from { opacity:.35; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+      @keyframes note-arrive { from { opacity:.35; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+    }
     @media (max-width:760px) {
       .site-header { height:70px; padding:0 6%; }
       .brand-name { display:none; }
       .nav { gap:18px; }
       .nav a { font-size:10px; }
-      #scene { top:7%; width:100%; height:75%; }
-      .hero { top:36%; left:7%; width:76%; }
+      #scene { top:23%; width:100%; height:55%; }
+      .hero { top:22%; left:7%; width:76%; }
       .eyebrow { margin-bottom:16px; }
       h1 { font-size:clamp(49px,12vw,76px); }
       .hero-cta { margin-top:24px; }
@@ -55,40 +87,70 @@
       .partners { bottom:4%; gap:16px; }
       .partner { gap:5px; font-size:7px; }
       .partner svg { width:18px; height:18px; }
+      .about-panel { padding:112px 7% 6vh; grid-template-columns:1fr; grid-template-rows:auto auto 1fr auto; }
+      .about-kicker { margin-bottom:28px; }
+      .about-title { font-size:clamp(49px,11vw,76px); }
+      .about-aside { align-self:start; max-width:440px; margin-top:28px; }
+      .about-rule { margin-top:30px; gap:14px; }
+      .principle { padding-right:6px; }
+      .principle-copy { font-size:10px; }
+      .about-footer { margin-top:14px; }
     }
-    @media (max-width:390px) { .nav { gap:12px; } .partners { gap:10px; } .partner:nth-child(4) { display:none; } }
+    @media (max-width:540px) { .partner:nth-child(4) { display:none; } }
+    @media (max-width:390px) { .nav { gap:12px; } .partners { gap:10px; } .about-panel { padding-top:100px; } .about-rule { gap:8px; } .principle-title { font-size:11px; } .principle-copy { font-size:9px; } }
+    @media (max-height:700px) and (min-width:761px) { .about-panel { padding-top:106px; } .about-kicker { margin-bottom:22px; } .about-title { font-size:clamp(44px,6.6vw,78px); } .about-rule { margin-top:36px; } }
+    @media (max-height:700px) { .about-panel { height:auto; min-height:100vh; min-height:100svh; overflow:visible; } }
+    @media (prefers-reduced-motion:reduce) { main { scroll-behavior:auto; } *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
   </style>
 </head>
 <body>
-  <canvas id="scene" role="button" tabindex="0" aria-pressed="false" aria-label="Click to toggle the pulsing color palette"></canvas>
-  <header class="site-header">
+  <header class="site-header" id="site-header">
     <a class="brand" href="#top" aria-label="Stepan Hrableuski — home"><span class="brand-mark">SH</span><span class="brand-name">STEPAN HRABLEUSKI</span></a>
-    <nav class="nav" aria-label="Main navigation"><a href="#scene">Work</a><a href="#top">About</a><a href="#contact">Contact</a></nav>
+    <nav class="nav" aria-label="Main navigation"><a href="#about">About</a><a href="#approach">Approach</a><a href="#contact">Contact</a></nav>
   </header>
-  <main id="top" class="hero">
-    <p class="eyebrow">Digital experience · 3D &amp; code</p>
-    <h1><span>Stepan</span><span>Hrableuski</span></h1>
-    <a class="hero-cta" href="#contact">Learn more <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a>
+  <main id="page">
+    <section id="top" class="panel hero-panel" aria-label="Introduction">
+      <canvas id="scene" role="button" tabindex="0" aria-pressed="false" aria-label="Click to toggle the color palette"></canvas>
+      <div class="hero">
+        <p class="eyebrow">Full Stack Developer · 5+ years</p>
+        <h1><span>Stepan</span><span>Hrableuski</span></h1>
+        <a class="hero-cta" href="#about">Explore my approach <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a>
+      </div>
+      <aside class="statement" aria-label="A promise to clients"><p class="statement-title">Software that keeps its promises.</p><p class="statement-note">clear from day one</p><p class="statement-note">ready for what’s next</p></aside>
+      <div class="partners" aria-label="Working principles">
+        <span class="partner"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.5" ry="8.5" transform="rotate(40 12 12)"/></svg>PRODUCT THINKING</span>
+        <span class="partner"><svg viewBox="0 0 24 24"><path d="m12 2.5 8 4.7v9.6l-8 4.7-8-4.7V7.2zM4 7.2l8 4.7 8-4.7M12 12v9.3"/></svg>FULL STACK</span>
+        <span class="partner"><svg viewBox="0 0 24 24"><path d="M3 16.5 12 3l9 13.5H3Z"/><path d="M7 16.5 12 9l5 7.5"/></svg>SHIPPED SOFTWARE</span>
+        <span class="partner"><svg viewBox="0 0 24 24"><path d="M12 2.5v19M2.5 12h19M5.3 5.3l13.4 13.4m0-13.4L5.3 18.7"/><circle cx="12" cy="12" r="3.4"/></svg>CLEAR COMMUNICATION</span>
+      </div>
+    </section>
+    <section id="about" class="panel about-panel" aria-labelledby="about-title">
+      <p class="about-kicker">A little about how I work <span aria-hidden="true">/ &nbsp; 01 — 02</span></p>
+      <h2 class="about-title" id="about-title"><span>Good software</span><span>earns its keep.</span></h2>
+      <div class="about-aside">
+        <p class="about-lead">I’m Stepan — a Full Stack developer with more than five years of experience turning complicated requirements into dependable products.</p>
+        <p>I stay close to the people using what I build. That means asking sharper questions early, making the trade-offs visible, and carrying the work through to the details that make it feel finished.</p>
+      </div>
+      <div class="about-rule" id="approach" aria-label="How I work">
+        <article class="principle"><span class="principle-index">01 / UNDERSTAND</span><h3 class="principle-title">Start with the real problem</h3><p class="principle-copy">Clear goals before clever technology.</p></article>
+        <article class="principle"><span class="principle-index">02 / BUILD</span><h3 class="principle-title">Make it work end to end</h3><p class="principle-copy">A coherent product, not disconnected parts.</p></article>
+        <article class="principle"><span class="principle-index">03 / IMPROVE</span><h3 class="principle-title">Leave room to grow</h3><p class="principle-copy">Decisions that still make sense later.</p></article>
+      </div>
+      <footer class="about-footer" id="contact"><span>CONTACT / 2026</span><a href="mailto:your@email.com">Start a conversation ↗</a></footer>
+    </section>
   </main>
-  <aside id="contact" class="statement" aria-label="More than code"><p class="statement-title">More than code.</p><p class="statement-note">for business</p><p class="statement-note">for creativity</p></aside>
-  <div class="partners" aria-label="Partners">
-    <span class="partner"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.5" ry="8.5" transform="rotate(40 12 12)"/></svg>ORBITAL</span>
-    <span class="partner"><svg viewBox="0 0 24 24"><path d="m12 2.5 8 4.7v9.6l-8 4.7-8-4.7V7.2zM4 7.2l8 4.7 8-4.7M12 12v9.3"/></svg>FORME</span>
-    <span class="partner"><svg viewBox="0 0 24 24"><path d="M3 16.5 12 3l9 13.5H3Z"/><path d="M7 16.5 12 9l5 7.5"/></svg>MONOLITH</span>
-    <span class="partner"><svg viewBox="0 0 24 24"><path d="M12 2.5v19M2.5 12h19M5.3 5.3l13.4 13.4m0-13.4L5.3 18.7"/><circle cx="12" cy="12" r="3.4"/></svg>ATELIER 08</span>
-  </div>
 
   <script src="hopf-renderer-core.js"></script>
   <script>
   (() => {
     'use strict';
     let canvas=document.getElementById('scene'),worker=null,renderer=null,failed=false,mattePressed=false;
-    let pointer={x:0,y:0,active:false},pointerFrame=0,sizeObserver=null,perfTimer=0;
+    let pointer={x:0,y:0,active:false},pointerFrame=0,sizeObserver=null,perfTimer=0,sceneInView=true;
     // Use ?glyphDensity=original and/or ?sourceQuality=original for visual A/B comparisons.
     const params=new URLSearchParams(location.search);
     const originalGlyphDensity=params.get('glyphDensity')==='original';
     const rendererOptions={...(originalGlyphDensity?{symbolReduction:0,glyphScale:1}:{symbolReduction:.30,glyphScale:1.30}),sourceQuality:params.get('sourceQuality')==='original'?'original':'optimized',performanceStats:params.get('perf')==='1'};
-    // Keep 2x supersampling so the small lit 3D digits retain their original crisp edges.
+    // Keep supersampling so the small lit digits retain crisp edges.
     const ratio=()=>Math.min(Math.max(window.devicePixelRatio||1,2),2);
     function size(){const r=canvas.getBoundingClientRect();return{width:Math.max(1,r.width),height:Math.max(1,r.height),pixelRatio:ratio()};}
     function send(message){if(worker&&!failed)worker.postMessage(message);else if(renderer){if(message.type==='resize')renderer.resize(message.width,message.height,message.pixelRatio);else if(message.type==='pointer')renderer.setPointer(message.x,message.y,message.active);else if(message.type==='toggle')renderer.toggleMatteMode();else if(message.type==='visibility')renderer.setVisible(message.visible);}}
@@ -102,13 +164,32 @@
     }
     function freshCanvas(){const next=document.createElement('canvas');next.id='scene';next.setAttribute('role','button');next.tabIndex=0;next.setAttribute('aria-pressed',String(mattePressed));next.setAttribute('aria-label','Click to toggle the pulsing color palette');canvas.replaceWith(next);canvas=next;bindEvents(canvas);watchSize();}
     function loadModels(){if(globalThis.HOPF_DIGIT_MODELS)return Promise.resolve();return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=new URL('digit-models.js',document.baseURI).href;script.onload=resolve;script.onerror=()=>reject(new Error('Could not load digit-models.js'));document.head.appendChild(script);});}
-    function fallback(reason){if(failed)return;failed=true;if(worker){worker.terminate();worker=null;}console.warn('Hopf Worker unavailable; using the main-thread renderer.',reason||'');freshCanvas();loadModels().then(()=>{renderer=globalThis.createHopfRenderer(canvas,globalThis.HOPF_DIGIT_MODELS,rendererOptions);if(mattePressed)renderer.toggleMatteMode();const initial=size();renderer.resize(initial.width,initial.height,initial.pixelRatio);renderer.setPointer(pointer.x,pointer.y,pointer.active);renderer.setVisible(!document.hidden);renderer.start();if(rendererOptions.performanceStats&&!perfTimer)perfTimer=setInterval(()=>console.info('Hopf performance '+JSON.stringify(renderer.getStats())),2000);}).catch(error=>console.error('Hopf renderer could not start:',error));}
+    function fallback(reason){if(failed)return;failed=true;if(worker){worker.terminate();worker=null;}console.warn('Hopf Worker unavailable; using the main-thread renderer.',reason||'');freshCanvas();loadModels().then(()=>{renderer=globalThis.createHopfRenderer(canvas,globalThis.HOPF_DIGIT_MODELS,rendererOptions);if(mattePressed)renderer.toggleMatteMode();const initial=size();renderer.resize(initial.width,initial.height,initial.pixelRatio);renderer.setPointer(pointer.x,pointer.y,pointer.active);renderer.setVisible(sceneInView&&!document.hidden);renderer.start();if(rendererOptions.performanceStats&&!perfTimer)perfTimer=setInterval(()=>console.info('Hopf performance '+JSON.stringify(renderer.getStats())),2000);}).catch(error=>console.error('Hopf renderer could not start:',error));}
     bindEvents(canvas);
     if(window.Worker&&HTMLCanvasElement.prototype.transferControlToOffscreen){
       try{worker=new Worker(new URL('hopf-renderer-worker.js',document.baseURI));worker.onmessage=event=>{const data=event.data||{};if(data.type==='error')fallback(new Error(data.message));else if(data.type==='matte'){mattePressed=!!data.value;canvas.setAttribute('aria-pressed',String(mattePressed));}else if(data.type==='perf'){window.__HOPF_STATS__=data.stats;console.info('Hopf performance '+JSON.stringify(data.stats));}};worker.onerror=event=>fallback(event.message||'Worker initialization failed');const offscreen=canvas.transferControlToOffscreen();const initial=size();worker.postMessage({type:'init',canvas:offscreen,rendererOptions,...initial},[offscreen]);watchSize();send({type:'visibility',visible:!document.hidden});}
       catch(error){fallback(error);}
     }else fallback('OffscreenCanvas Worker support is unavailable');
-    document.addEventListener('visibilitychange',()=>send({type:'visibility',visible:!document.hidden}));
+    const header=document.getElementById('site-header');
+    const page=document.getElementById('page'),panels=Array.from(page.querySelectorAll('.panel')),reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let snapTargetIndex=0,springFrame=0,springVelocity=0,springTarget=0,springTime=0;
+    function moveToPanel(direction,impulse=0){
+      const currentIndex=springFrame?snapTargetIndex:Math.round(page.scrollTop/page.clientHeight);
+      const nextIndex=Math.max(0,Math.min(panels.length-1,currentIndex+direction));if(nextIndex===currentIndex)return;snapTargetIndex=nextIndex;
+      const panel=panels[snapTargetIndex];springTarget=panel.getBoundingClientRect().top+page.scrollTop;
+      if(reducedMotion){page.scrollTo({top:springTarget,behavior:'auto'});return;}
+      if(!springFrame){springVelocity=0;springTime=performance.now();page.classList.add('spring-scrolling');}
+      springVelocity=Math.max(-900,Math.min(900,springVelocity+impulse*.55));
+      const advance=now=>{const dt=Math.min(.032,Math.max(.001,(now-springTime)/1000));springTime=now;const error=springTarget-page.scrollTop,acceleration=error*240-springVelocity*28;springVelocity+=acceleration*dt;page.scrollTop+=springVelocity*dt;if(Math.abs(error)<.7&&Math.abs(springVelocity)<5){page.scrollTop=springTarget;page.classList.remove('spring-scrolling');springFrame=0;springVelocity=0;return;}springFrame=requestAnimationFrame(advance);};
+      if(!springFrame)springFrame=requestAnimationFrame(advance);
+    }
+    page.addEventListener('wheel',event=>{if(Math.abs(event.deltaY)<=Math.abs(event.deltaX)||event.ctrlKey)return;event.preventDefault();const direction=Math.sign(event.deltaY);if(direction)moveToPanel(direction,event.deltaY);},{passive:false});
+    if('IntersectionObserver' in window){
+      const aboutObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.target.id==='about'&&entry.isIntersecting){header.classList.add('on-about');entry.target.classList.add('is-active');}else if(entry.target.id==='top'&&entry.isIntersecting)header.classList.remove('on-about');}},{root:document.getElementById('page'),threshold:.55});
+      aboutObserver.observe(document.getElementById('top'));aboutObserver.observe(document.getElementById('about'));
+      const sceneObserver=new IntersectionObserver(entries=>{sceneInView=entries[0].isIntersecting;send({type:'visibility',visible:sceneInView&&!document.hidden});},{root:document.getElementById('page'),threshold:0});sceneObserver.observe(canvas);
+    }
+    document.addEventListener('visibilitychange',()=>send({type:'visibility',visible:sceneInView&&!document.hidden}));
   })();
   </script>
 </body>

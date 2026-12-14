@@ -61,7 +61,10 @@ globalThis.createHopfRenderer = function(canvas, digitSources, options) {
     let lastTime=0,lastRender=0,lastSourceRender=0,rafId=0,renderTimer=0,visible=true,displayRate=60,renderInterval=1000/60;const animationInterval=1000/60;
     let performanceTier=0,slowFrameStreak=0,stableFrameStreak=0,lastDisplayRateChange=0;
     let sourceRate=sourceWebGL2?15:8,sourceRateMin=2,sourceRateMax=sourceWebGL2?15:8,sourceBacklogCount=0,lastSourceRecovery=0,frameDtAverage=1/60,requestedDpr=2;
-    const tierDisplayRates=[60,60,30,20,15],tierSourceRates=[15,11,8,5,3],tierResolutionScales=[1,1,1,.875,.75];
+    // Keep degraded modes on a steady 30 Hz cadence. 20/15 Hz creates uneven
+    // motion on common 60 Hz panels and reads as judder even when frame times
+    // are stable. Deeper tiers shed pixel work and mesh instances instead.
+    const tierDisplayRates=[60,60,30,30,30],tierSourceRates=[15,11,9,7,5],tierResolutionScales=[1,1,1,.78,.62];
     const requestFrame=globalThis.requestAnimationFrame?globalThis.requestAnimationFrame.bind(globalThis):(callback=>setTimeout(()=>callback(performance.now()),34));
     const cancelFrame=globalThis.cancelAnimationFrame?globalThis.cancelAnimationFrame.bind(globalThis):clearTimeout;
     let pointerX=0,pointerY=0,targetPointerX=0,targetPointerY=0,pointerStrength=0,pointerActive=false;
@@ -170,7 +173,8 @@ globalThis.createHopfRenderer = function(canvas, digitSources, options) {
       for(let i=0;i<cellDigit.length;i++)if(cellDigit[i]>=0){splitHistogram[Math.min(511,Math.floor(cellRadial[i]*512))]++;active++;}
       if(!active)return;
       // Use the active glyphs' radial 40th percentile so the mesh digits form one contiguous core.
-      const target=Math.max(1,Math.round(active*.40));let cumulative=0,splitBin=511;
+      const meshShare=performanceTier>=4?.12:performanceTier===3?.25:.40;
+      const target=Math.max(1,Math.round(active*meshShare));let cumulative=0,splitBin=511;
       for(let bin=0;bin<splitHistogram.length;bin++){cumulative+=splitHistogram[bin];if(cumulative>=target){splitBin=bin;break;}}
       const measured=(splitBin+1)/512;splitRadius=hasSplitRadius?splitRadius+(measured-splitRadius)*.35:measured;hasSplitRadius=true;
       for(let i=0;i<cellDigit.length;i++)cellIs3D[i]=cellDigit[i]>=0&&cellRadial[i]<=splitRadius?1:0;
@@ -190,7 +194,7 @@ globalThis.createHopfRenderer = function(canvas, digitSources, options) {
     }
     function reserveInstanceBuffer(digit,required){let batch=instanceBatches[digit];if(required*14>batch.length){const capacity=Math.max(required,Math.ceil(batch.length/14*1.5));const grown=new Float32Array(capacity*14);grown.set(batch);instanceBatches[digit]=batch=grown;}return batch;}
     function buildInstances(){
-      const start=performance.now();instanceCounts.fill(0);flatInstanceCount=0;threeDInstanceCount=0;if(flatBatch.length<cellDigit.length*9)flatBatch=new Float32Array(cellDigit.length*9);const pulseScale=1+.035*matteMode*Math.sin(animationTime*2.7);
+      const start=performance.now();instanceCounts.fill(0);flatInstanceCount=0;threeDInstanceCount=0;if(flatBatch.length<cellDigit.length*9)flatBatch=new Float32Array(cellDigit.length*9);const pulseScale=1+.035*matteMode*Math.sin(animationTime*2.7),weakSpin=animationTime*1.35,weakSpinCos=Math.cos(weakSpin),weakSpinSin=Math.sin(weakSpin);
       for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){
         const cellIndex=gy*cols+gx,digit=cellDigit[cellIndex];if(digit<0)continue;
         const coverage=cellCoverage[cellIndex],peak=cellPeak[cellIndex],r=cellRed[cellIndex],g=cellGreen[cellIndex],b=cellBlue[cellIndex],ink=cellInk[cellIndex],layer=cellLayer[cellIndex];
@@ -222,7 +226,9 @@ globalThis.createHopfRenderer = function(canvas, digitSources, options) {
         // around the glyph's local vertical axis so the real extrusion turns edge-on and
         // back while each character remains anchored to its original screen-space cell.
         const spinSeed=cellSpinSeed[cellIndex],spinPhase=spinSeed/997*Math.PI*2;
-        const spin=animationTime*(performanceTier<2?7.2+(spinSeed%17)*.055:2.8+(spinSeed%17)*.035)+spinPhase,cs=Math.cos(spin),sn=Math.sin(spin);
+        // The degraded tiers use one slower, shared rotation. Randomized fast
+        // spins amplify frame cadence changes and make the glyph field feel noisy.
+        const cs=performanceTier>=2?weakSpinCos:Math.cos(animationTime*(2.8+(spinSeed%17)*.035)+spinPhase),sn=performanceTier>=2?weakSpinSin:Math.sin(animationTime*(2.8+(spinSeed%17)*.035)+spinPhase);
         const x0=poseCb*sx,z0=-poseSb*sx;
         const x2=poseSb*poseCa*sz,z2=poseCb*poseCa*sz;
         const instanceIndex=instanceCounts[digit]++,batch=reserveInstanceBuffer(digit,instanceIndex+1),o=instanceIndex*14;
@@ -269,10 +275,10 @@ globalThis.createHopfRenderer = function(canvas, digitSources, options) {
     function resize(width,height,pixelRatio){const nextW=Math.max(1,width),nextH=Math.max(1,height);requestedDpr=Math.min(Math.max(pixelRatio||1,1),2);const nextDpr=Math.min(requestedDpr*tierResolutionScales[performanceTier],2);if(nextW===W&&nextH===H&&nextDpr===dpr)return;const dimensionsChanged=nextW!==W||nextH!==H;W=nextW;H=nextH;dpr=nextDpr;const pw=Math.round(W*dpr),ph=Math.round(H*dpr);fontSize=clamp(Math.round(Math.min(W,H)/96),7,10);cellW=fontSize*.62*cellSpacingScale;cellH=fontSize*1.04*cellSpacingScale;const nextCols=Math.max(1,Math.floor(W/cellW)),nextRows=Math.max(1,Math.floor(H/cellH)),gridChanged=nextCols!==cols||nextRows!==rows;cols=nextCols;rows=nextRows;if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;sourceW=cols*sampleX;sourceH=rows*sampleY;if(sourceCanvas.width!==sourceW)sourceCanvas.width=sourceW;if(sourceCanvas.height!==sourceH)sourceCanvas.height=sourceH;if(pixels.length!==sourceW*sourceH*4)pixels=new Uint8Array(sourceW*sourceH*4);if(sourceWebGL2){const gl=sourceGl;for(const slot of readbackSlots){if(slot.sync){gl.deleteSync(slot.sync);slot.sync=null;}gl.bindBuffer(gl.PIXEL_PACK_BUFFER,slot.buffer);gl.bufferData(gl.PIXEL_PACK_BUFFER,sourceW*sourceH*4,gl.STREAM_READ);}gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);readbackFrame=readbackSequence=0;sourceBacklogCount=0;}if(dimensionsChanged||gridChanged||cellRadial.length!==cols*rows)rebuildCellCache();lastSourceRender=0;renderMeasured();}
     function setPointer(x,y,active){targetPointerX=x;targetPointerY=y;pointerActive=!!active;}
     function toggleMatteMode(){targetMatteMode=targetMatteMode>.5?0:1;return targetMatteMode>.5;}
-    // Keep 3D geometry intact; adapt update rate and output resolution only after sustained frame drops.
+    // Change quality only after sustained frame drops, then preserve a regular cadence.
     function scheduleFrame(delay=0){if(!visible||rafId||renderTimer)return;if(delay>0){renderTimer=setTimeout(()=>{renderTimer=0;if(visible)rafId=requestFrame(animate);},delay);}else rafId=requestFrame(animate);}
     function setVisible(next){visible=!!next;if(!visible){if(rafId)cancelFrame(rafId);if(renderTimer)clearTimeout(renderTimer);rafId=0;renderTimer=0;lastTime=0;lastSourceRender=0;return;}scheduleFrame();}
-    function animate(time){rafId=0;if(!visible)return;if(!lastTime)lastTime=time;if(!introStart)introStart=time||1;const dt=Math.max(0,(time-lastTime)/1000);lastTime=time;frameDtAverage=frameDtAverage*.9+dt*.1;adaptPerformance(dt,time);animationTime=time*.001;const intro=clamp((time-introStart)/3200,0,1);revealProgress=intro*intro*(3-2*intro);const pointerEase=1-Math.exp(-dt*12);pointerX+=(targetPointerX-pointerX)*pointerEase;pointerY+=(targetPointerY-pointerY)*pointerEase;pointerStrength+=((pointerActive?1:0)-pointerStrength)*(1-Math.exp(-dt*7));matteMode+=(targetMatteMode-matteMode)*(1-Math.exp(-dt*3));angleX+=dt*.19;angleY+=dt*.29;angleZ+=dt*.105;if(time-lastRender>=renderInterval)renderMeasured();const wait=Math.max(0,animationInterval-(performance.now()-time)-1);scheduleFrame(wait);}
+    function animate(time){rafId=0;if(!visible)return;if(!lastTime)lastTime=time;if(!introStart)introStart=time||1;const dt=Math.max(0,(time-lastTime)/1000),motionDt=Math.min(dt,.05);lastTime=time;frameDtAverage=frameDtAverage*.9+dt*.1;adaptPerformance(dt,time);animationTime+=motionDt;const intro=clamp((time-introStart)/3200,0,1);revealProgress=intro*intro*(3-2*intro);const pointerEase=1-Math.exp(-dt*12);pointerX+=(targetPointerX-pointerX)*pointerEase;pointerY+=(targetPointerY-pointerY)*pointerEase;pointerStrength+=((pointerActive?1:0)-pointerStrength)*(1-Math.exp(-dt*7));matteMode+=(targetMatteMode-matteMode)*(1-Math.exp(-dt*3));angleX+=motionDt*.19;angleY+=motionDt*.29;angleZ+=motionDt*.105;if(time-lastRender>=renderInterval)renderMeasured();const wait=Math.max(0,animationInterval-(performance.now()-time)-1);scheduleFrame(wait);}
     function start(){perf.windowStart=performance.now();perf.frames=perf.sourceUpdates=0;perf.sourceCpu=perf.readbackCpu=perf.classifyCpu=perf.instancesCpu=perf.displayCpu=0;perf.sourceCpuCount=perf.readbackCpuCount=perf.classifyCount=perf.instancesCount=perf.displayCount=0;perf.sourceGpu.length=perf.displayGpu.length=0;scheduleFrame();}
     function getStats(){const now=performance.now(),elapsed=Math.max(1,now-perf.windowStart),mean=(sum,count)=>count?sum/count:0,meanList=list=>list.length?list.reduce((a,b)=>a+b,0)/list.length:0;const drawn=threeDInstanceCount+flatInstanceCount;const stats={framesPerSecond:Math.round(perf.frames*1000/elapsed),displayRate,performanceTier,renderPixelRatio:Number(dpr.toFixed(2)),sourceUpdatesPerSecond:Number((perf.sourceUpdates*1000/elapsed).toFixed(1)),sourceRate:Number(sourceRate.toFixed(1)),sourceQuality,sourceTriangles:indexCount/3,sourceResolution:[sourceW,sourceH],grid:[cols,rows],classifiedCells:perf.instanceCount,visible3DDigits:threeDInstanceCount,visibleFlatDigits:flatInstanceCount,visible3DShare:drawn?Number((threeDInstanceCount/drawn).toFixed(3)):0,readbackBacklog:readbackSlots.filter(slot=>slot.sync).length,webgl2:sourceWebGL2,gpuTimers:!!(sourceTimer&&displayTimer),cpuMs:{source:Number(mean(perf.sourceCpu,perf.sourceCpuCount).toFixed(2)),readback:Number(mean(perf.readbackCpu,perf.readbackCpuCount).toFixed(2)),classification:Number(mean(perf.classifyCpu,perf.classifyCount).toFixed(2)),instanceBuild:Number(mean(perf.instancesCpu,perf.instancesCount).toFixed(2)),displaySubmit:Number(mean(perf.displayCpu,perf.displayCount).toFixed(2))},gpuMs:{source:Number(meanList(perf.sourceGpu).toFixed(2)),display:Number(meanList(perf.displayGpu).toFixed(2))}};perf.sourceCpu=perf.readbackCpu=perf.classifyCpu=perf.instancesCpu=perf.displayCpu=0;perf.sourceCpuCount=perf.readbackCpuCount=perf.classifyCount=perf.instancesCount=perf.displayCount=perf.frames=perf.sourceUpdates=0;perf.sourceGpu.length=perf.displayGpu.length=0;perf.windowStart=now;return stats;}
     return {resize,setPointer,toggleMatteMode,setVisible,start,getStats,ready:sourceReady&&displayReady};
