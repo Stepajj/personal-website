@@ -21,7 +21,7 @@
       font-family: Manrope, Inter, ui-sans-serif, system-ui, sans-serif;
     }
     main { height:100vh; height:100svh; overflow-y:auto; overscroll-behavior-y:contain; scroll-snap-type:y mandatory; scroll-behavior:smooth; scrollbar-width:none; }
-    main.spring-scrolling { scroll-snap-type:none; }
+    main.wheel-moving { scroll-snap-type:none; scroll-behavior:auto; }
     main::-webkit-scrollbar { display:none; }
     .panel { position:relative; min-height:100vh; height:100vh; min-height:100svh; height:100svh; overflow:hidden; scroll-snap-align:start; scroll-snap-stop:always; }
     .hero-panel { background:#000; }
@@ -66,12 +66,13 @@
     .about-footer a { color:inherit; text-decoration:none; border-bottom:1px solid rgba(21,23,25,.35); padding-bottom:3px; }
     .about-footer a:hover { color:#111; border-color:#111; }
     @media (prefers-reduced-motion: no-preference) {
-      #about.is-active .about-title span:last-child { animation: title-settle .9s cubic-bezier(.2,.8,.2,1) both; animation-delay:.12s; }
-      #about.is-active .principle { animation: note-arrive .65s ease-out both; }
-      #about.is-active .principle:nth-child(2) { animation-delay:.1s; }
-      #about.is-active .principle:nth-child(3) { animation-delay:.2s; }
-      @keyframes title-settle { from { opacity:.35; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
-      @keyframes note-arrive { from { opacity:.35; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+      #about.is-active .about-title span { animation: editorial-reveal .48s cubic-bezier(.2,.72,.24,1) both; }
+      #about.is-active .about-title span:last-child { animation-delay:.07s; }
+      #about.is-active .about-aside { animation: editorial-reveal .48s cubic-bezier(.2,.72,.24,1) .13s both; }
+      #about.is-active .principle { animation: editorial-reveal .42s cubic-bezier(.2,.72,.24,1) both; }
+      #about.is-active .principle:nth-child(2) { animation-delay:.08s; }
+      #about.is-active .principle:nth-child(3) { animation-delay:.16s; }
+      @keyframes editorial-reveal { from { opacity:.25; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
     }
     @media (max-width:760px) {
       .site-header { height:70px; padding:0 6%; }
@@ -172,20 +173,26 @@
     }else fallback('OffscreenCanvas Worker support is unavailable');
     const header=document.getElementById('site-header');
     const page=document.getElementById('page'),panels=Array.from(page.querySelectorAll('.panel')),reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let snapTargetIndex=0,springFrame=0,springVelocity=0,springTarget=0,springTime=0;
-    function moveToPanel(direction,impulse=0){
-      const currentIndex=springFrame?snapTargetIndex:Math.round(page.scrollTop/page.clientHeight);
-      const nextIndex=Math.max(0,Math.min(panels.length-1,currentIndex+direction));if(nextIndex===currentIndex)return;snapTargetIndex=nextIndex;
-      const panel=panels[snapTargetIndex];springTarget=panel.getBoundingClientRect().top+page.scrollTop;
-      if(reducedMotion){page.scrollTo({top:springTarget,behavior:'auto'});return;}
-      if(!springFrame){springVelocity=0;springTime=performance.now();page.classList.add('spring-scrolling');}
-      springVelocity=Math.max(-900,Math.min(900,springVelocity+impulse*.55));
-      const advance=now=>{const dt=Math.min(.032,Math.max(.001,(now-springTime)/1000));springTime=now;const error=springTarget-page.scrollTop,acceleration=error*240-springVelocity*28;springVelocity+=acceleration*dt;page.scrollTop+=springVelocity*dt;if(Math.abs(error)<.7&&Math.abs(springVelocity)<5){page.scrollTop=springTarget;page.classList.remove('spring-scrolling');springFrame=0;springVelocity=0;return;}springFrame=requestAnimationFrame(advance);};
-      if(!springFrame)springFrame=requestAnimationFrame(advance);
+    let wheelFrame=0,wheelMoving=false;
+    function moveToPanel(direction){
+      if(wheelMoving)return;
+      const currentIndex=Math.round(page.scrollTop/page.clientHeight);
+      const nextIndex=Math.max(0,Math.min(panels.length-1,currentIndex+direction));if(nextIndex===currentIndex)return;
+      const start=page.scrollTop,target=panels[nextIndex].offsetTop;
+      if(reducedMotion){page.scrollTop=target;return;}
+      wheelMoving=true;page.classList.add('wheel-moving');
+      const started=performance.now(),duration=320;
+      const advance=now=>{
+        const progress=Math.min(1,(now-started)/duration),eased=1-Math.pow(1-progress,3);
+        page.scrollTop=start+(target-start)*eased;
+        if(progress<1){wheelFrame=requestAnimationFrame(advance);return;}
+        page.scrollTop=target;page.classList.remove('wheel-moving');wheelFrame=0;wheelMoving=false;
+      };
+      wheelFrame=requestAnimationFrame(advance);
     }
-    page.addEventListener('wheel',event=>{if(Math.abs(event.deltaY)<=Math.abs(event.deltaX)||event.ctrlKey)return;event.preventDefault();const direction=Math.sign(event.deltaY);if(direction)moveToPanel(direction,event.deltaY);},{passive:false});
+    page.addEventListener('wheel',event=>{if(Math.abs(event.deltaY)<=Math.abs(event.deltaX)||event.ctrlKey)return;event.preventDefault();const direction=Math.sign(event.deltaY);if(direction)moveToPanel(direction);},{passive:false});
     if('IntersectionObserver' in window){
-      const aboutObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.target.id==='about'&&entry.isIntersecting){header.classList.add('on-about');entry.target.classList.add('is-active');}else if(entry.target.id==='top'&&entry.isIntersecting)header.classList.remove('on-about');}},{root:document.getElementById('page'),threshold:.55});
+      const aboutObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.target.id==='about'&&entry.isIntersecting){header.classList.add('on-about');entry.target.classList.add('is-active');}else if(entry.target.id==='top'&&entry.isIntersecting)header.classList.remove('on-about');}},{root:document.getElementById('page'),threshold:.35});
       aboutObserver.observe(document.getElementById('top'));aboutObserver.observe(document.getElementById('about'));
       const sceneObserver=new IntersectionObserver(entries=>{sceneInView=entries[0].isIntersecting;send({type:'visibility',visible:sceneInView&&!document.hidden});},{root:document.getElementById('page'),threshold:0});sceneObserver.observe(canvas);
     }
