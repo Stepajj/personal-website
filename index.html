@@ -59,7 +59,7 @@
     .about-aside { max-width:490px; margin-top:32px; }
     .about-aside p { margin:0; font-size:clamp(13px,1.05vw,15px); line-height:1.8; color:rgba(21,23,25,.68); }
     .about-aside .about-lead { margin-bottom:17px; color:#151719; font-size:clamp(16px,1.35vw,19px); line-height:1.5; letter-spacing:-.025em; }
-    .proof-card { position:relative; z-index:1; min-height:390px; padding:28px 30px 26px; height:100%; margin-bottom: -500px; background:#000000; color:#f0eee8; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; }
+    .proof-card { position:absolute; z-index:1; right:0; bottom:0; width:34%; height:62svh; min-height:390px; box-sizing:border-box; margin:0; padding:28px 30px 26px; background:#000000; color:#f0eee8; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; }
     .proof-card::after {  position:absolute; width:240px; height:240px; right:-117px; top:86px; border:1px solid rgba(239,237,230,.12); border-radius:50%; box-shadow:0 0 0 24px rgba(239,237,230,.025),0 0 0 50px rgba(239,237,230,.022),0 0 0 78px rgba(239,237,230,.018); pointer-events:none; }
     .proof-label { position:relative; z-index:1; display:flex; align-items:center; gap:10px; color:rgba(240,238,232,.62); font:500 9px/1.4 Geist,sans-serif; letter-spacing:.16em; text-transform:uppercase; }
     .proof-label::before { content:""; width:6px; height:6px; background:#c9a878; border-radius:50%; }
@@ -104,7 +104,7 @@
       .about-label { margin-bottom:20px; }
       .about-title { font-size:clamp(48px,11vw,76px); }
       .about-aside { max-width:500px; margin-top:24px; }
-      .proof-card { min-height:300px; padding:23px 24px 21px; }
+      .proof-card { position:relative; right:auto; bottom:auto; width:auto; height:auto; min-height:300px; margin:0; padding:23px 24px 21px; }
       .proof-number { font-size:clamp(112px,27vw,154px); }
     }
     @media (max-width:540px) { .partner:nth-child(4) { display:none; } }
