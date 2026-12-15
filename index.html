@@ -69,9 +69,9 @@
     .proof-platform { color:#f0eee8; font:600 14px/1 Geist,sans-serif; letter-spacing:.1em; }
     .proof-note { margin:7px 0 0; color:rgba(240,238,232,.5); font:400 9px/1.5 Geist,sans-serif; letter-spacing:.1em; text-transform:uppercase; }
     .proof-mark { width:42px; height:42px; flex:none; }
-    .experience-stamp { position:absolute; z-index:1; right:8.2%; bottom:5.2vh; display:flex; align-items:center; gap:10px; color:rgba(21,23,25,.64); font:500 9px/1.4 Geist,sans-serif; letter-spacing:.13em; text-transform:uppercase; }
-    .experience-stamp strong { color:#151719; font-size:16px; font-weight:500; letter-spacing:-.04em; }
-    .experience-stamp::before { content:""; width:28px; height:1px; background:rgba(21,23,25,.4); }
+    .proof-link { display:inline-flex; align-items:center; gap:8px; padding-bottom:5px; border-bottom:1px solid rgba(240,238,232,.55); color:#f0eee8; font:500 10px/1.4 Geist,sans-serif; letter-spacing:.03em; text-decoration:none; transition:opacity .2s ease,border-color .2s ease; }
+    .proof-link:hover { opacity:.72; border-color:#f0eee8; }
+    .proof-link:focus-visible { outline:1px solid #f0eee8; outline-offset:5px; }
     @media (prefers-reduced-motion: no-preference) {
       #about.is-active .about-label { animation: editorial-reveal .56s cubic-bezier(.2,.72,.24,1) both; }
       #about.is-active .about-title span { animation: editorial-reveal .7s cubic-bezier(.2,.72,.24,1) both; }
@@ -104,7 +104,6 @@
       .about-aside { max-width:500px; margin-top:24px; }
       .proof-card { min-height:300px; padding:23px 24px 21px; }
       .proof-number { font-size:clamp(112px,27vw,154px); }
-      .experience-stamp { position:relative; right:auto; bottom:auto; margin:0 0 18px 7%; }
     }
     @media (max-width:540px) { .partner:nth-child(4) { display:none; } }
     @media (max-width:390px) { .nav { gap:12px; } .partners { gap:10px; } .about-panel { padding-top:100px; } .proof-card { min-height:270px; } }
@@ -145,17 +144,17 @@
         </div>
       </div>
       <aside class="proof-card" id="approach" aria-label="Kwork track record">
-        <span class="proof-label">Client track record</span>
+        <span class="proof-label">Kwork client track record</span>
         <div>
           <p class="proof-number">200<span aria-hidden="true">+</span></p>
-          <p class="proof-caption">completed orders, supported by client reviews</p>
+          <p class="proof-caption">completed orders with client reviews</p>
         </div>
         <div class="proof-bottom">
           <div><span class="proof-platform">KWORK</span><p class="proof-note">Client reviews</p></div>
-          <svg class="proof-mark" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3.5 40.5 22 22 40.5 3.5 22 22 3.5Z" fill="none" stroke="rgba(240,238,232,.7)"/><path d="M14 30V14h4.2l8.4 9.2V14H31v16h-4.2l-8.4-9.2V30H14Z" fill="#c9a878"/></svg>
+          <!-- Replace the temporary Kwork homepage URL with the profile URL when available. -->
+          <a class="proof-link" id="contact" href="https://kwork.ru/" target="_blank" rel="noopener noreferrer">View profile <span aria-hidden="true">↗</span></a>
         </div>
       </aside>
-      <p class="experience-stamp" id="contact"><strong>5+</strong> years in commercial development</p>
     </section>
   </main>
 
