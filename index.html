@@ -50,7 +50,7 @@
     .partners { position:absolute; z-index:2; left:50%; bottom:4.7%; transform:translateX(-50%); display:flex; align-items:center; gap:clamp(22px,4vw,60px); color:rgba(238,243,248,.58); pointer-events:none; }
     .partner { display:flex; align-items:center; gap:8px; white-space:nowrap; font:500 9px/1 Geist,sans-serif; letter-spacing:.12em; }
     .partner svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.1; }
-    .about-panel { position:relative; isolation:isolate; overflow:hidden; background:#e9e7e1; color:#151719; padding:clamp(100px,13vh,134px) 8.2% 8vh; display:grid; grid-template-columns:minmax(0,1.05fr) minmax(300px,.75fr); grid-template-rows:1fr; align-items:center; column-gap:9vw; }
+    .about-panel { position:relative; isolation:isolate; overflow:hidden; background:#ffffff; color:#151719; padding:clamp(100px,13vh,134px) 8.2% 8vh; padding-bottom: 0px; padding-right:0px; display:grid; grid-template-columns:minmax(0,1.05fr) minmax(300px,.75fr); grid-template-rows:1fr; align-items:center; column-gap:9vw; }
     .about-kicker { position:absolute; z-index:-1; top:8.5vh; left:3.5%; margin:0; color:rgba(21,23,25,.055); font:900 clamp(92px,17.5vw,245px)/.72 Geist,Manrope,sans-serif; letter-spacing:-.095em; white-space:nowrap; text-transform:uppercase; pointer-events:none; user-select:none; }
     .about-copy { position:relative; z-index:1; max-width:690px; padding-top:3vh; }
     .about-label { margin:0 0 26px; color:rgba(21,23,25,.53); font:600 10px/1.5 Geist,sans-serif; letter-spacing:.19em; text-transform:uppercase; }
@@ -59,8 +59,8 @@
     .about-aside { max-width:490px; margin-top:32px; }
     .about-aside p { margin:0; font-size:clamp(13px,1.05vw,15px); line-height:1.8; color:rgba(21,23,25,.68); }
     .about-aside .about-lead { margin-bottom:17px; color:#151719; font-size:clamp(16px,1.35vw,19px); line-height:1.5; letter-spacing:-.025em; }
-    .proof-card { position:relative; z-index:1; min-height:390px; padding:28px 30px 26px; background:#17191b; color:#f0eee8; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; }
-    .proof-card::after { content:""; position:absolute; width:240px; height:240px; right:-117px; top:86px; border:1px solid rgba(239,237,230,.12); border-radius:50%; box-shadow:0 0 0 24px rgba(239,237,230,.025),0 0 0 50px rgba(239,237,230,.022),0 0 0 78px rgba(239,237,230,.018); pointer-events:none; }
+    .proof-card { position:relative; z-index:1; min-height:390px; padding:28px 30px 26px; height:100%; margin-bottom: -500px; background:#000000; color:#f0eee8; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; }
+    .proof-card::after {  position:absolute; width:240px; height:240px; right:-117px; top:86px; border:1px solid rgba(239,237,230,.12); border-radius:50%; box-shadow:0 0 0 24px rgba(239,237,230,.025),0 0 0 50px rgba(239,237,230,.022),0 0 0 78px rgba(239,237,230,.018); pointer-events:none; }
     .proof-label { position:relative; z-index:1; display:flex; align-items:center; gap:10px; color:rgba(240,238,232,.62); font:500 9px/1.4 Geist,sans-serif; letter-spacing:.16em; text-transform:uppercase; }
     .proof-label::before { content:""; width:6px; height:6px; background:#c9a878; border-radius:50%; }
     .proof-number { position:relative; z-index:1; margin:20px 0 8px; color:#f0eee8; font:300 clamp(102px,13vw,174px)/.78 Geist,Manrope,sans-serif; letter-spacing:-.105em; }
@@ -137,7 +137,7 @@
     <section id="about" class="panel about-panel" aria-labelledby="about-title">
       <p class="about-kicker" aria-hidden="true">Proven</p>
       <div class="about-copy">
-        <p class="about-label">A track record built in real work</p>
+        
         <h2 class="about-title" id="about-title"><span>Software for</span><span>real businesses.</span></h2>
         <div class="about-aside">
           <p class="about-lead">More than five years building commercial software for clients with businesses to run.</p>
