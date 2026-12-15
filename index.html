@@ -59,13 +59,14 @@
     .about-aside { max-width:490px; margin-top:32px; }
     .about-aside p { margin:0; font-size:clamp(13px,1.05vw,15px); line-height:1.8; color:rgba(21,23,25,.68); }
     .about-aside .about-lead { margin-bottom:17px; color:#151719; font-size:clamp(16px,1.35vw,19px); line-height:1.5; letter-spacing:-.025em; }
-    .proof-card { position:absolute; z-index:1; right:0; bottom:0; width:34%; height:62svh; min-height:390px; box-sizing:border-box; margin:0; padding:28px 30px 26px; background:#000000; color:#f0eee8; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; }
+    .proof-card { position:absolute; z-index:1; right:-62svh; bottom:-62svh; width:124svh; height:124svh; box-sizing:border-box; margin:0; border-radius:50%; background:#000000; color:#f0eee8; overflow:hidden; }
+    .proof-content { position:absolute; inset:18% 50% 50% 18%; box-sizing:border-box; padding:0 24px 26px 0; display:flex; flex-direction:column; justify-content:space-between; }
     .proof-card::after {  position:absolute; width:240px; height:240px; right:-117px; top:86px; border:1px solid rgba(239,237,230,.12); border-radius:50%; box-shadow:0 0 0 24px rgba(239,237,230,.025),0 0 0 50px rgba(239,237,230,.022),0 0 0 78px rgba(239,237,230,.018); pointer-events:none; }
     .proof-label { position:relative; z-index:1; display:flex; align-items:center; gap:10px; color:rgba(240,238,232,.62); font:500 9px/1.4 Geist,sans-serif; letter-spacing:.16em; text-transform:uppercase; }
     
     .proof-intro { position:relative; z-index:1; max-width:270px; margin:18px 0 0; color:rgba(240,238,232,.78); font:400 clamp(15px,1.35vw,19px)/1.45 Geist,sans-serif; letter-spacing:-.025em; }
     .proof-overline { position:relative; z-index:1; display:block; margin-bottom:13px; color:rgba(240,238,232,.52); font:500 9px/1.4 Geist,sans-serif; letter-spacing:.16em; text-transform:uppercase; }
-    .proof-number { position:relative; z-index:1; margin:20px 0 8px; color:#f0eee8; font:300 clamp(102px,13vw,174px)/.78 Geist,Manrope,sans-serif; letter-spacing:-.105em; }
+    .proof-number { position:relative; z-index:1; margin:20px 0 8px; color:#f0eee8; font:300 clamp(96px,16svh,164px)/.78 Geist,Manrope,sans-serif; letter-spacing:-.105em; }
     .proof-caption { position:relative; z-index:1; max-width:270px; margin:0; color:rgba(240,238,232,.75); font-size:13px; line-height:1.6; }
     .proof-bottom { position:relative; z-index:1; display:flex; align-items:flex-end; justify-content:space-between; gap:15px; border-top:1px solid rgba(240,238,232,.2); padding-top:16px; margin-top:38px; }
     .proof-platform { color:#f0eee8; font:600 14px/1 Geist,sans-serif; letter-spacing:.1em; }
@@ -104,7 +105,8 @@
       .about-label { margin-bottom:20px; }
       .about-title { font-size:clamp(48px,11vw,76px); }
       .about-aside { max-width:500px; margin-top:24px; }
-      .proof-card { position:relative; right:auto; bottom:auto; width:auto; height:auto; min-height:300px; margin:0; padding:23px 24px 21px; }
+      .proof-card { position:relative; inset:auto; width:auto; height:auto; min-height:300px; margin:0; padding:23px 24px 21px; border-radius:0; }
+      .proof-content { position:relative; inset:auto; min-height:256px; padding:0; }
       .proof-number { font-size:clamp(112px,27vw,154px); }
     }
     @media (max-width:540px) { .partner:nth-child(4) { display:none; } }
@@ -146,19 +148,21 @@
         </div>
       </div>
       <aside class="proof-card" id="approach" aria-label="Kwork track record">
-        <div>
-          <span class="proof-label">Kwork client track record</span>
-          <p class="proof-intro">Completed commercial work. Reviewed by clients.</p>
-        </div>
-        <div>
-          <span class="proof-overline">Completed orders</span>
-          <p class="proof-number">200<span aria-hidden="true">+</span></p>
-          <p class="proof-caption">Client reviews on Kwork, across 200+ delivered orders.</p>
-        </div>
-        <div class="proof-bottom">
-          <div><span class="proof-platform">KWORK</span><p class="proof-note">Public client reviews</p></div>
-          <!-- Replace the temporary Kwork homepage URL with the profile URL when available. -->
-          <a class="proof-link" id="contact" href="https://kwork.ru/" target="_blank" rel="noopener noreferrer">See profile and reviews <span aria-hidden="true">↗</span></a>
+        <div class="proof-content">
+          <div>
+            <span class="proof-label">Kwork client track record</span>
+            <p class="proof-intro">Completed commercial work. Reviewed by clients.</p>
+          </div>
+          <div>
+            <span class="proof-overline">Completed orders</span>
+            <p class="proof-number">200<span aria-hidden="true">+</span></p>
+            <p class="proof-caption">Client reviews on Kwork, across 200+ delivered orders.</p>
+          </div>
+          <div class="proof-bottom">
+            <div><span class="proof-platform">KWORK</span><p class="proof-note">Public client reviews</p></div>
+            <!-- Replace the temporary Kwork homepage URL with the profile URL when available. -->
+            <a class="proof-link" id="contact" href="https://kwork.ru/" target="_blank" rel="noopener noreferrer">See profile and reviews <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
       </aside>
     </section>
